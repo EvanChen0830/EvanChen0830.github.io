@@ -1,13 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Pipeline from '../components/Pipeline.astro';
+import ResearchHighlights from '../components/ResearchHighlights.astro';
 import { EXPERIENCE, SITE } from '../data/site';
-import { PROJECTS } from '../data/projects';
-import { formatDate, getAllArticles } from '../lib/content';
+import { getAllArticles } from '../lib/content';
 
 const articles = await getAllArticles();
-const featuredProjects = PROJECTS.filter((p) => p.featured);
-const latestArticles = articles.slice(0, 6);
 const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
 ---
 
@@ -32,8 +30,8 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
         </p>
 
         <div class="hero-actions">
-          <a href="/research/" class="btn btn-primary">Explore Research Hub →</a>
-          <a href="/projects/" class="btn">Selected Work</a>
+          <a href="#research-highlights" class="btn btn-primary">Research Highlights ↓</a>
+          <a href="/research/" class="btn">Research Hub &amp; Map</a>
           <a href="/about/" class="btn">About &amp; Experience</a>
         </div>
 
@@ -71,10 +69,20 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
       </aside>
     </section>
 
+    <!-- Research Highlights (nturll.xyz/about publication-highlight layout) -->
+    <div class="home-section">
+      <ResearchHighlights
+        title="Research Highlights"
+        moreHref="/notes/"
+        moreLabel={`All ${articles.length} guides & notes →`}
+        showFilters={true}
+      />
+    </div>
+
     <!-- Research Pipeline -->
     <section class="home-section">
       <div class="section-header">
-        <h2>The Research Pipeline</h2>
+        <h2>The Quantitative Research Pipeline</h2>
         <a href="/research/" class="section-link">Methodology &amp; 55-topic map →</a>
       </div>
       <p class="section-intro">
@@ -82,67 +90,6 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
         discovery and evaluation never share data, and every claim is graded against a procedure-matched null.
       </p>
       <Pipeline />
-    </section>
-
-    <!-- Featured Work / Portfolio -->
-    <section class="home-section">
-      <div class="section-header">
-        <h2>Selected Work &amp; Research Systems</h2>
-        <a href="/projects/" class="section-link">All projects ({PROJECTS.length}) →</a>
-      </div>
-      <div class="project-grid">
-        {
-          featuredProjects.map((project) => (
-            <article class={`project-card accent-${project.accent}`}>
-              <div class="project-top">
-                <span class="badge">
-                  <span class="eyebrow-dot" />
-                  {project.category}
-                </span>
-                <span class="project-year">{project.year}</span>
-              </div>
-              <h3>{project.title}</h3>
-              <p class="project-subtitle">{project.subtitle}</p>
-              <p class="project-summary">{project.summary}</p>
-              <div class="project-links">
-                {project.links.map((link) => (
-                  <a href={link.href} class="project-link">
-                    {link.label} →
-                  </a>
-                ))}
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <!-- Latest Notes -->
-    <section class="home-section">
-      <div class="section-header">
-        <h2>Research Guides &amp; Notes</h2>
-        <a href="/notes/" class="section-link">All {articles.length} guides →</a>
-      </div>
-      <div class="note-list">
-        {
-          latestArticles.map((article) => (
-            <a href={article.href} class={`note-row accent-${article.accent}`}>
-              <div class="note-row-meta">
-                <span class="badge">
-                  <span class="eyebrow-dot" />
-                  {article.stageLabel}
-                </span>
-                <time datetime={article.date.toISOString()}>{formatDate(article.date)}</time>
-                <span class="note-read">{article.readingTime} min</span>
-              </div>
-              <div class="note-row-body">
-                <h3>{article.title}</h3>
-                <p>{article.description}</p>
-              </div>
-            </a>
-          ))
-        }
-      </div>
     </section>
 
     <!-- Experience Snapshot -->
@@ -288,148 +235,6 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
     max-width: 68ch;
   }
 
-  .project-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .project-card {
-    display: flex;
-    flex-direction: column;
-    padding: 24px;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-top: 3px solid var(--accent, var(--feat));
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-  }
-
-  .project-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-  }
-
-  .project-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-
-  .project-year {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .project-card h3 {
-    font-family: var(--serif);
-    font-size: 22px;
-    font-weight: 500;
-    color: var(--ink);
-    margin: 0 0 6px;
-    line-height: 1.24;
-    letter-spacing: -0.015em;
-  }
-
-  .project-subtitle {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--accent, var(--feat));
-    margin: 0 0 12px;
-    line-height: 1.45;
-  }
-
-  .project-summary {
-    font-size: 14.5px;
-    line-height: 1.62;
-    color: var(--muted);
-    margin: 0 0 18px;
-    flex: 1;
-  }
-
-  .project-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--rule);
-  }
-
-  .project-link {
-    font-family: var(--mono);
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .project-link:hover {
-    color: var(--accent, var(--feat));
-  }
-
-  .note-list {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .note-row {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 12px 28px;
-    padding: 20px 14px;
-    margin: 0 -14px;
-    border-bottom: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    color: inherit;
-    transition: background-color 0.14s ease;
-  }
-
-  .note-row:hover {
-    background: var(--surface);
-  }
-
-  .note-row:hover h3 {
-    color: var(--accent, var(--feat));
-  }
-
-  .note-row-meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-    padding-top: 2px;
-  }
-
-  .note-read {
-    opacity: 0.85;
-  }
-
-  .note-row-body h3 {
-    font-family: var(--serif);
-    font-size: 21px;
-    font-weight: 500;
-    color: var(--ink);
-    margin: 0 0 6px;
-    line-height: 1.28;
-    transition: color 0.14s ease;
-  }
-
-  .note-row-body p {
-    font-size: 14.5px;
-    line-height: 1.58;
-    color: var(--muted);
-    margin: 0;
-    max-width: 68ch;
-  }
-
   .exp-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -484,21 +289,8 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
       gap: 28px;
     }
 
-    .project-grid,
     .exp-grid {
       grid-template-columns: 1fr;
-    }
-
-    .note-row {
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .note-row-meta {
-      flex-direction: row;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
     }
   }
 </style>

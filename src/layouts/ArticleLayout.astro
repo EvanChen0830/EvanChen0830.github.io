@@ -105,14 +105,6 @@ const { article, headings, related = [] } = Astro.props;
       <TableOfContents headings={headings} />
     </div>
   </div>
-
-  <dialog id="fig-lightbox" class="fig-lightbox" aria-label="Expanded diagram">
-    <div class="fig-lightbox-head">
-      <span id="fig-lightbox-title">Diagram</span>
-      <button type="button" id="fig-lightbox-close" class="fig-lightbox-close">Close (ESC)</button>
-    </div>
-    <div id="fig-lightbox-body" class="fig-lightbox-body"></div>
-  </dialog>
 </BaseLayout>
 
 <style>
@@ -175,26 +167,3 @@ const { article, headings, related = [] } = Astro.props;
     overflow: hidden;
   }
 </style>
-
-<script>
-  const lightbox = document.getElementById('fig-lightbox') as HTMLDialogElement | null;
-  const lbBody = document.getElementById('fig-lightbox-body');
-  const lbTitle = document.getElementById('fig-lightbox-title');
-  const lbClose = document.getElementById('fig-lightbox-close');
-
-  document.querySelectorAll<HTMLButtonElement>('.fig-zoom-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const fig = btn.closest('figure.fig');
-      const svg = fig?.querySelector('.fig-scroll svg');
-      if (!svg || !lightbox || !lbBody) return;
-      lbBody.innerHTML = svg.outerHTML;
-      if (lbTitle) lbTitle.textContent = btn.dataset.figLabel || 'Diagram';
-      lightbox.showModal();
-    });
-  });
-
-  lbClose?.addEventListener('click', () => lightbox?.close());
-  lightbox?.addEventListener('click', (e) => {
-    if (e.target === lightbox) lightbox.close();
-  });
-</script>

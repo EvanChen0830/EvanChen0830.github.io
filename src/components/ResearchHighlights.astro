@@ -1,0 +1,423 @@
+---
+import { RESEARCH_HIGHLIGHTS, type ResearchHighlight } from '../data/highlights';
+
+interface Props {
+  title?: string;
+  moreHref?: string;
+  moreLabel?: string;
+  showFilters?: boolean;
+  items?: ResearchHighlight[];
+}
+
+const {
+  title = 'Research Highlights',
+  moreHref = '/notes/',
+  moreLabel = 'All guides & notes →',
+  showFilters = true,
+  items = RESEARCH_HIGHLIGHTS,
+} = Astro.props;
+
+const rawSvgs = import.meta.glob('../assets/diagrams/**/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+const uniqueCategories = Array.from(
+  new Set(items.flatMap((item) => item.categories.map((c) => c.label)))
+);
+
+function loadSvg(src: string): string {
+  const key = `../assets/diagrams/${src}`;
+  const svg = rawSvgs[key];
+  if (!svg) {
+    throw new Error(`ResearchHighlights: missing diagram "${src}" (${key})`);
+  }
+  return svg;
+}
+---
+
+<section class="rh-section" id="research-highlights" data-rh-root>
+  <div class="section-header rh-head">
+    <h2>{title}</h2>
+    <a href={moreHref} class="section-link">{moreLabel}</a>
+  </div>
+
+  {
+    showFilters && (
+      <div class="rh-filter-bar" role="group" aria-label="Filter research highlights by topic">
+        <button type="button" class="rh-filter is-active" data-rh-filter="all">
+          All ({items.length})
+        </button>
+        {uniqueCategories.map((cat) => (
+          <button type="button" class="rh-filter" data-rh-filter={cat}>
+            {cat}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="rh-list">
+    {
+      items.map((item) => {
+        const catAttr = item.categories.map((c) => c.label).join('|');
+        const svgMarkup = loadSvg(item.diagram);
+        return (
+          <article class={`rh-item accent-${item.accent}`} data-rh-item data-categories={catAttr}>
+            <div class="rh-left">
+              <div class="rh-thumb">
+                <div class="fig-scroll rh-svg" role="img" aria-label={item.diagramAlt} set:html={svgMarkup} />
+                <button
+                  type="button"
+                  class="rh-expand fig-zoom-btn"
+                  data-fig-label={item.title}
+                  aria-label={`Expand diagram for ${item.title}`}
+                  title="Expand diagram"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9" />
+                    <polyline points="9 21 3 21 3 15" />
+                    <line x1="21" y1="3" x2="14" y2="10" />
+                    <line x1="3" y1="21" x2="10" y2="14" />
+                  </svg>
+                  Zoom
+                </button>
+              </div>
+            </div>
+
+            <div class="rh-right">
+              <h3 class="rh-title">
+                <a href={item.href}>{item.title}</a>
+              </h3>
+
+              <div class="rh-meta">
+                <span class="rh-author"><strong>Tsung-Yu (Evan) Chen</strong></span>
+                <span class="rh-sep">·</span>
+                <span class="rh-stage">{item.stage}</span>
+                <span class="rh-sep">·</span>
+                <span class="rh-year">{item.year}</span>
+              </div>
+
+              <div class="rh-cats">
+                {item.categories.map((cat) => (
+                  <button
+                    type="button"
+                    class={`rh-cat accent-${cat.accent}`}
+                    data-rh-cat-pick={cat.label}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              <p class="rh-tldr">{item.tldr}</p>
+
+              <div class="rh-actions">
+                {item.links.map((link) => (
+                  <a
+                    href={link.href}
+                    class="rh-tag"
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+
+              <details class="rh-abstract">
+                <summary>Abstract</summary>
+                <p>{item.abstract}</p>
+              </details>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+
+<style>
+  .rh-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: -10px 0 26px;
+  }
+
+  .rh-filter {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .rh-filter:hover {
+    color: var(--ink);
+    border-color: var(--rule-strong);
+  }
+
+  .rh-filter.is-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .rh-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rh-item {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .rh-item:first-child {
+    padding-top: 4px;
+  }
+
+  .rh-item[hidden] {
+    display: none;
+  }
+
+  .rh-thumb {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+
+  .rh-thumb:hover {
+    border-color: var(--accent, var(--feat));
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .rh-svg {
+    overflow: hidden;
+    border-radius: 4px;
+  }
+
+  .rh-expand {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .rh-thumb:hover .rh-expand,
+  .rh-expand:focus-visible {
+    opacity: 1;
+  }
+
+  .rh-title {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.3vw, 24px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    margin: 0 0 8px;
+  }
+
+  .rh-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .rh-title a:hover {
+    color: var(--accent, var(--feat));
+  }
+
+  .rh-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .rh-author strong {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .rh-year {
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .rh-sep {
+    opacity: 0.45;
+  }
+
+  .rh-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .rh-cat {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 5px;
+    border: 1px solid color-mix(in srgb, var(--accent, var(--feat)) 32%, var(--rule));
+    background: color-mix(in srgb, var(--accent, var(--feat)) 10%, var(--surface));
+    color: var(--accent, var(--feat));
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+  }
+
+  .rh-cat:hover {
+    background: color-mix(in srgb, var(--accent, var(--feat)) 18%, var(--surface));
+  }
+
+  .rh-tldr {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0 0 13px;
+    max-width: 68ch;
+  }
+
+  .rh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .rh-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  }
+
+  .rh-tag:hover {
+    border-color: var(--accent, var(--feat));
+    color: var(--accent, var(--feat));
+    background: color-mix(in srgb, var(--accent, var(--feat)) 6%, var(--surface));
+  }
+
+  .rh-abstract {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 68ch;
+  }
+
+  .rh-abstract summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    list-style: none;
+    user-select: none;
+    padding: 2px 0;
+  }
+
+  .rh-abstract summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rh-abstract summary::before {
+    content: '▸';
+    font-size: 11px;
+    color: var(--accent, var(--feat));
+    transition: transform 0.14s ease;
+  }
+
+  .rh-abstract[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  .rh-abstract summary:hover {
+    color: var(--ink);
+  }
+
+  .rh-abstract p {
+    margin: 10px 0 2px;
+    padding: 12px 15px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 2.5px solid var(--accent, var(--feat));
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 860px) {
+    .rh-item {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .rh-expand {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rh-root]').forEach((root) => {
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rh-filter]'));
+    const catBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rh-cat-pick]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-rh-item]'));
+
+    let active = 'all';
+
+    const apply = (cat: string) => {
+      active = cat;
+      filterBtns.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.rhFilter === active));
+      items.forEach((item) => {
+        const cats = (item.dataset.categories || '').split('|');
+        item.hidden = active !== 'all' && !cats.includes(active);
+      });
+    };
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => apply(btn.dataset.rhFilter || 'all'));
+    });
+
+    catBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const picked = btn.dataset.rhCatPick || 'all';
+        apply(active === picked ? 'all' : picked);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 350" role="img" aria-label="Factor basis construction, PCA subspace stability, and downstream pipeline projection">
+  <defs>
+    <marker id="fac-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="ah"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="20" y="28" class="t hd">Factor Basis: Point-in-Time Exposures, Subspace Stability &amp; Downstream Projections</text>
+  <text x="20" y="46" class="tm">Centered exposures F_d split every signal into factor-aligned (P_F) and idiosyncratic (M_F) geometry</text>
+
+  <!-- Stage 1: Point-in-time exposures -->
+  <rect x="20" y="72" width="185" height="220" rx="10" class="bx plain"/>
+  <text x="36" y="98" class="t hd">1. Exposures F_d</text>
+  <text x="36" y="116" class="tm">N_d × m, point-in-time</text>
+
+  <rect x="34" y="132" width="157" height="58" rx="7" class="bx feat"/>
+  <text x="46" y="154" class="ts" font-weight="600">Characteristic</text>
+  <text x="46" y="171" class="tm">Style / Sector / Beta</text>
+  <text x="46" y="183" class="tm">fixed named axes</text>
+
+  <rect x="34" y="204" width="157" height="72" rx="7" class="bx time"/>
+  <text x="46" y="226" class="ts" font-weight="600">Statistical (PCA)</text>
+  <text x="46" y="243" class="tm">trailing eigen-basis</text>
+  <text x="46" y="257" class="tm">columns rotate across</text>
+  <text x="46" y="269" class="tm">windows → subspace</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="205" y1="182" x2="244" y2="182" class="ar" marker-end="url(#fac-ah)"/>
+
+  <!-- Stage 2: Projection & Alignment -->
+  <rect x="252" y="72" width="286" height="220" rx="10" class="bx guide"/>
+  <text x="268" y="98" class="t hd">2. Projection &amp; Alignment</text>
+  <text x="268" y="116" class="tm">Within-date centered · factor_basis_id</text>
+
+  <rect x="268" y="132" width="254" height="62" rx="7" class="bx plain"/>
+  <text x="282" y="155" class="ts" font-weight="600">Orthogonal Split per Date d</text>
+  <text x="282" y="174" class="tm">P_F = F_d (F_dᵀ F_d)⁺ F_dᵀ</text>
+  <text x="282" y="187" class="tm">M_F = I − P_F   (specific residual)</text>
+
+  <rect x="268" y="206" width="254" height="70" rx="7" class="bx plain"/>
+  <text x="282" y="228" class="ts" font-weight="600">Subspace &amp; Rotation Checks</text>
+  <text x="282" y="246" class="tm">• Principal angles &amp; eigengap blocks</text>
+  <text x="282" y="260" class="tm">• Procrustes alignment across windows</text>
+  <text x="282" y="272" class="tm">• 5 gates: fit, stability, breadth, residual</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="538" y1="126" x2="584" y2="112" class="ar" marker-end="url(#fac-ah)"/>
+  <line x1="538" y1="182" x2="584" y2="182" class="ar" marker-end="url(#fac-ah)"/>
+  <line x1="538" y1="238" x2="584" y2="252" class="ar" marker-end="url(#fac-ah)"/>
+
+  <!-- Stage 3: Downstream consumers -->
+  <rect x="592" y="72" width="288" height="66" rx="8" class="bx ticker"/>
+  <text x="608" y="96" class="ts" font-weight="600">Universe Layer</text>
+  <text x="608" y="113" class="tm">Factor-neutral sub-universe coupling</text>
+  <text x="608" y="127" class="tm">Is a candidate just a factor tilt?</text>
+
+  <rect x="592" y="149" width="288" height="66" rx="8" class="bx feat"/>
+  <text x="608" y="173" class="ts" font-weight="600">Feature Layer</text>
+  <text x="608" y="190" class="tm">Factor share ρ²_F vs specific M_F X</text>
+  <text x="608" y="204" class="tm">Which factor does a feature predict?</text>
+
+  <rect x="592" y="226" width="288" height="66" rx="8" class="bx label"/>
+  <text x="608" y="250" class="ts" font-weight="600">Alpha Layer</text>
+  <text x="608" y="267" class="tm">Factor-aligned vs specific alpha</text>
+  <text x="608" y="281" class="tm">What reaches a neutral portfolio?</text>
+
+  <!-- Bottom note -->
+  <rect x="20" y="306" width="860" height="30" rx="6" class="note"/>
+  <text x="34" y="325" class="tm">Rotation invariant: P_F, M_F, total factor share ρ²_F   |   Basis-dependent: individual PCA factor premia (require alignment)</text>
+</svg>

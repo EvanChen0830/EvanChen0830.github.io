@@ -68,6 +68,14 @@ const canonicalURL = new URL(Astro.url.pathname, SITE.url);
     <Footer />
     <SearchModal />
 
+    <dialog id="fig-lightbox" class="fig-lightbox" aria-label="Expanded diagram">
+      <div class="fig-lightbox-head">
+        <span id="fig-lightbox-title">Diagram</span>
+        <button type="button" id="fig-lightbox-close" class="fig-lightbox-close">Close (ESC)</button>
+      </div>
+      <div id="fig-lightbox-body" class="fig-lightbox-body"></div>
+    </dialog>
+
     <script is:inline>
       (function () {
         var toggle = document.getElementById('theme-toggle-btn');
@@ -90,6 +98,27 @@ const canonicalURL = new URL(Astro.url.pathname, SITE.url);
           window.addEventListener('scroll', updateBar, { passive: true });
           updateBar();
         }
+
+        var lightbox = document.getElementById('fig-lightbox');
+        var lbBody = document.getElementById('fig-lightbox-body');
+        var lbTitle = document.getElementById('fig-lightbox-title');
+        var lbClose = document.getElementById('fig-lightbox-close');
+
+        document.querySelectorAll('.fig-zoom-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var container = btn.closest('figure.fig') || btn.closest('.rh-thumb');
+            var svg = container ? container.querySelector('.fig-scroll svg') : null;
+            if (!svg || !lightbox || !lbBody) return;
+            lbBody.innerHTML = svg.outerHTML;
+            if (lbTitle) lbTitle.textContent = btn.dataset.figLabel || 'Diagram';
+            lightbox.showModal();
+          });
+        });
+
+        lbClose?.addEventListener('click', function () { lightbox?.close(); });
+        lightbox?.addEventListener('click', function (e) {
+          if (e.target === lightbox) lightbox.close();
+        });
       })();
     </script>
   </body>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ResearchHighlights from '../components/ResearchHighlights.astro';
 import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
 ---
 
@@ -121,11 +122,25 @@ import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
           </div>
         </aside>
       </div>
+
+      <div class="about-highlights">
+        <ResearchHighlights
+          title="Research Highlights"
+          moreHref="/notes/"
+          moreLabel="All guides & notes →"
+          showFilters={true}
+        />
+      </div>
     </div>
   </div>
 </BaseLayout>
 
 <style>
+  .about-highlights {
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+
   .page-head {
     padding-bottom: 32px;
     border-bottom: 1px solid var(--rule);
