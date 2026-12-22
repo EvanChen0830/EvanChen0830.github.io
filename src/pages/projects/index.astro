@@ -1,93 +1,70 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { PROJECTS } from '../../data/projects';
+import ResearchHighlights from '../../components/ResearchHighlights.astro';
+import { RESEARCH_TRACKS } from '../../data/tracks';
+import { getAllProjects } from '../../lib/content';
 
-const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)))];
+const projects = await getAllProjects();
 ---
 
 <BaseLayout
   title="Projects"
-  description="Selected projects, systems, and technical artifacts by Evan Chen."
+  description="Research projects on Diffusion / Deep Generative Models, Multi-Player Counterfactual Regret Minimization (CFR), and Mean Field Games by Evan Chen."
 >
   <div class="container">
     <header class="page-head">
       <span class="eyebrow">
         <span class="eyebrow-dot" />
-        Portfolio &amp; Artifacts
+        Research Projects · {projects.length} {projects.length === 1 ? 'Project' : 'Projects'}
       </span>
-      <h1 class="display-title page-title">Projects</h1>
+      <h1 class="display-title page-title">Research Projects</h1>
       <p class="page-lede">
-        Selected systems, research artifacts, and technical builds.
+        Original research projects across <strong>Diffusion &amp; Deep Generative Models</strong> and
+        <strong>Multi-Player CFR &amp; Mean Field Games</strong> — each with its own project page,
+        problem formulation, figures, and experimental artifacts.
       </p>
 
       {
-        categories.length > 2 && (
-          <div class="filter-bar" role="group" aria-label="Filter projects by category">
-            {categories.map((cat, idx) => (
-              <button
-                type="button"
-                class:list={['filter-pill', { 'is-active': idx === 0 }]}
-                data-project-filter={cat}
-              >
-                {cat}
-              </button>
-            ))}
+        projects.length > 0 && (
+          <div class="filter-bar" role="group" aria-label="Filter projects by track">
+            <button type="button" class="filter-pill is-active" data-proj-track="all">
+              All ({projects.length})
+            </button>
+            {RESEARCH_TRACKS.map((track) => {
+              const count = projects.filter((p) => p.track === track.slug).length;
+              return (
+                <button type="button" class="filter-pill" data-proj-track={track.slug}>
+                  {track.shortLabel} ({count})
+                </button>
+              );
+            })}
           </div>
         )
       }
     </header>
 
     {
-      PROJECTS.length === 0 ? (
-        <div class="empty-state">
-          <p>Projects showcase is currently being updated.</p>
-          <p class="empty-hint">
-            Add entries in <code>src/data/projects.ts</code> to populate this page.
-          </p>
+      projects.length === 0 ? (
+        <div class="empty-grid">
+          {RESEARCH_TRACKS.map((track) => (
+            <div class={`empty-card accent-${track.accent}`}>
+              <span class="badge">
+                <span class="eyebrow-dot" />
+                {track.shortLabel}
+              </span>
+              <h2>{track.label}</h2>
+              <p>{track.description}</p>
+              <p class="empty-hint">
+                Add a project under <code>src/content/projects/</code> with{' '}
+                <code>track: "{track.slug}"</code> and <code>highlight: true</code> to publish its
+                Project Page and feature it in Research Highlights.
+              </p>
+            </div>
+          ))}
         </div>
       ) : (
-        <div class="projects-stack" id="projects-stack">
-          {PROJECTS.map((project) => (
-            <article class={`proj-row accent-${project.accent}`} data-category={project.category}>
-              <div class="proj-aside">
-                <span class="badge">
-                  <span class="eyebrow-dot" />
-                  {project.category}
-                </span>
-                <span class="proj-year">{project.year}</span>
-                <div class="proj-tags">
-                  {project.tags.map((t) => (
-                    <span class="tag-pill">{t}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div class="proj-body">
-                <h2>{project.title}</h2>
-                <p class="proj-sub">{project.subtitle}</p>
-                <p class="proj-desc">{project.summary}</p>
-                {project.metrics && project.metrics.length > 0 && (
-                  <ul class="proj-metrics">
-                    {project.metrics.map((m) => (
-                      <li>{m}</li>
-                    ))}
-                  </ul>
-                )}
-                <div class="proj-links">
-                  {project.links.map((link) => (
-                    <a
-                      href={link.href}
-                      class="btn"
-                      target={link.external ? '_blank' : undefined}
-                      rel={link.external ? 'noopener noreferrer' : undefined}
-                    >
-                      {link.label} →
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
+        <div class="proj-list-wrap" id="projects-page-list">
+          <ResearchHighlights showHeader={false} showFilters={false} items={projects} />
         </div>
       )
     }
@@ -96,7 +73,7 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
 
 <style>
   .page-head {
-    padding-bottom: 32px;
+    padding-bottom: 30px;
     border-bottom: 1px solid var(--rule);
   }
 
@@ -108,38 +85,13 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
   .page-lede {
     font-size: 17.5px;
     color: var(--muted);
-    max-width: 66ch;
-    margin: 0 0 20px;
+    max-width: 68ch;
+    margin: 0 0 22px;
   }
 
-  .empty-state {
-    margin-top: 36px;
-    padding: 36px 32px;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-lg);
-    max-width: 64ch;
-  }
-
-  .empty-state p {
-    margin: 0 0 10px;
-    font-size: 16px;
+  .page-lede strong {
     color: var(--ink-soft);
-  }
-
-  .empty-hint {
-    font-size: 14px !important;
-    color: var(--muted) !important;
-    margin-bottom: 0 !important;
-  }
-
-  .empty-hint code {
-    font-family: var(--mono);
-    font-size: 0.88em;
-    background: var(--surface-subtle);
-    border: 1px solid var(--rule);
-    padding: 1px 6px;
-    border-radius: 5px;
+    font-weight: 600;
   }
 
   .filter-bar {
@@ -157,6 +109,12 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     font-family: var(--mono);
     font-size: 12.5px;
     cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink);
+    border-color: var(--rule-strong);
   }
 
   .filter-pill.is-active {
@@ -165,98 +123,87 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     border-color: var(--ink);
   }
 
-  .projects-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding-top: 36px;
+  .proj-list-wrap {
+    padding-top: 24px;
   }
 
-  .proj-row {
+  .empty-grid {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 28px;
-    padding: 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    padding-top: 34px;
+  }
+
+  .empty-card {
+    padding: 26px 28px;
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-left: 4px solid var(--accent, var(--feat));
+    border-top: 3px solid var(--accent, var(--feat));
     border-radius: var(--radius-lg);
   }
 
-  .proj-aside {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .proj-year {
-    font-family: var(--mono);
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-
-  .proj-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .proj-body h2 {
+  .empty-card h2 {
     font-family: var(--serif);
-    font-size: clamp(24px, 3vw, 29px);
+    font-size: 24px;
     font-weight: 500;
     color: var(--ink);
-    margin: 0 0 6px;
+    margin: 12px 0 10px;
   }
 
-  .proj-sub {
+  .empty-card p {
     font-size: 14.5px;
-    font-weight: 500;
-    color: var(--accent, var(--feat));
+    line-height: 1.62;
+    color: var(--muted);
     margin: 0 0 14px;
   }
 
-  .proj-desc {
-    font-size: 15.5px;
-    line-height: 1.66;
-    color: var(--ink-soft);
-    margin: 0 0 16px;
+  .empty-hint {
+    font-size: 13.5px !important;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    margin-bottom: 0 !important;
   }
 
-  .proj-metrics {
-    margin: 0 0 22px;
-    padding-left: 1.25em;
-    font-size: 14px;
-    color: var(--muted);
-  }
-
-  .proj-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  .empty-hint code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
   }
 
   @media (max-width: 820px) {
-    .proj-row {
+    .empty-grid {
       grid-template-columns: 1fr;
-      gap: 16px;
-      padding: 22px;
     }
   }
 </style>
 
 <script>
-  const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-project-filter]'));
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('#projects-stack .proj-row'));
+  const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-proj-track]'));
+  const items = Array.from(document.querySelectorAll<HTMLElement>('#projects-page-list [data-rh-item]'));
+
+  let active = new URLSearchParams(window.location.search).get('track') || 'all';
+
+  function apply() {
+    btns.forEach((b) => b.classList.toggle('is-active', b.dataset.projTrack === active));
+    items.forEach((item) => {
+      item.hidden = active !== 'all' && item.dataset.track !== active;
+    });
+  }
 
   btns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const cat = btn.dataset.projectFilter || 'All';
-      btns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      cards.forEach((c) => {
-        c.hidden = cat !== 'All' && c.dataset.category !== cat;
-      });
+      active = btn.dataset.projTrack || 'all';
+      const url = new URL(window.location.href);
+      if (active === 'all') url.searchParams.delete('track');
+      else url.searchParams.set('track', active);
+      window.history.replaceState({}, '', url);
+      apply();
     });
   });
+
+  if (btns.length > 0) apply();
 </script>

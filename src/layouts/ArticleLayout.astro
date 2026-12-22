@@ -2,22 +2,22 @@
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import TableOfContents from '../components/TableOfContents.astro';
-import { formatDate, type NormalizedArticle } from '../lib/content';
+import { formatDate, type NormalizedBlogPost } from '../lib/content';
 
 interface Props {
-  article: NormalizedArticle;
+  post: NormalizedBlogPost;
   headings: MarkdownHeading[];
-  related?: NormalizedArticle[];
+  related?: NormalizedBlogPost[];
 }
 
-const { article, headings, related = [] } = Astro.props;
+const { post, headings, related = [] } = Astro.props;
 ---
 
 <BaseLayout
-  title={article.title}
-  description={article.description}
+  title={post.title}
+  description={post.description}
   ogType="article"
-  accent={article.accent}
+  accent={post.accent}
   readingProgress={true}
 >
   <div class="container">
@@ -26,38 +26,41 @@ const { article, headings, related = [] } = Astro.props;
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <a href="/">Home</a>
           <span>/</span>
-          <a href="/notes/">Notes</a>
+          <a href="/blog/">Blog</a>
           <span>/</span>
-          <span>{article.category}</span>
+          <a href={`/blog/?track=${post.track}`}>{post.trackShortLabel}</a>
         </nav>
 
         <header class="article-header">
-          <span class="badge">
-            <span class="eyebrow-dot" />
-            {article.category}
-          </span>
-          <h1>{article.title}</h1>
-          <p class="article-lede">{article.description}</p>
+          <div class="blog-badges">
+            <span class="badge">
+              <span class="eyebrow-dot" />
+              {post.trackLabel}
+            </span>
+            {post.series && <span class="series-pill">Series: {post.series}</span>}
+          </div>
+          <h1>{post.title}</h1>
+          <p class="article-lede">{post.description}</p>
           <div class="article-meta">
-            <time datetime={article.date.toISOString()}>{formatDate(article.date, 'long')}</time>
+            <time datetime={post.date.toISOString()}>{formatDate(post.date, 'long')}</time>
             <span class="article-meta-sep">·</span>
-            <span>{article.readingTime} min read</span>
+            <span>{post.readingTime} min read</span>
             <span class="article-meta-sep">·</span>
-            <span>{article.wordCount.toLocaleString('en-US')} words</span>
+            <span>{post.wordCount.toLocaleString('en-US')} words</span>
             {
-              article.pdf && (
+              post.pdf && (
                 <>
                   <span class="article-meta-sep">·</span>
-                  <a href={article.pdf} class="pdf-link">PDF ↗</a>
+                  <a href={post.pdf} class="pdf-link">PDF ↗</a>
                 </>
               )
             }
           </div>
           {
-            article.tags.length > 0 && (
+            post.tags.length > 0 && (
               <div class="article-tags">
-                {article.tags.map((tag) => (
-                  <a href={`/notes/?tag=${encodeURIComponent(tag)}`} class="tag-pill">
+                {post.tags.map((tag) => (
+                  <a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="tag-pill">
                     #{tag}
                   </a>
                 ))}
@@ -77,14 +80,14 @@ const { article, headings, related = [] } = Astro.props;
             <section class="related-section" aria-label="Continue reading">
               <div class="section-header">
                 <h2>Continue Reading</h2>
-                <a href="/notes/" class="section-link">All notes →</a>
+                <a href="/blog/" class="section-link">All posts →</a>
               </div>
               <div class="related-grid">
                 {related.map((item) => (
                   <a href={item.href} class={`related-card accent-${item.accent}`}>
                     <span class="badge">
                       <span class="eyebrow-dot" />
-                      {item.category}
+                      {item.trackShortLabel}
                     </span>
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>
@@ -102,6 +105,23 @@ const { article, headings, related = [] } = Astro.props;
 </BaseLayout>
 
 <style>
+  .blog-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .series-pill {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    color: var(--muted);
+  }
+
   .pdf-link {
     color: var(--accent, var(--feat));
     text-decoration: none;

@@ -2,38 +2,50 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ResearchHighlights from '../components/ResearchHighlights.astro';
 import { EXPERIENCE, SITE } from '../data/site';
-import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
+import { RESEARCH_TRACKS } from '../data/tracks';
+import { getHighlightedProjects } from '../lib/content';
+
+const highlighted = await getHighlightedProjects();
 ---
 
 <BaseLayout
   title="About"
-  description="Biography, career timeline, and contact information for Tsung-Yu (Evan) Chen, Quantitative Researcher."
+  description="Biography, research interests in Diffusion / Deep Generative Models and Multi-Player CFR / Mean Field Games, background timeline, and contact links for Evan Chen."
 >
   <div class="container">
     <div class="about-shell">
       <header class="page-head">
         <span class="eyebrow">
           <span class="eyebrow-dot" />
-          Biography &amp; Background
+          About · Researcher
         </span>
         <h1 class="display-title page-title">{SITE.fullName}</h1>
         <p class="page-lede">
-          Quantitative Researcher working on statistical arbitrage, deep generative modeling, and
-          autonomous trading systems.
+          Researching <strong>Diffusion &amp; Deep Generative Models</strong> and
+          <strong>Multi-Player Counterfactual Regret Minimization (CFR) &amp; Mean Field Games</strong>.
         </p>
       </header>
 
       <div class="about-grid">
         <div class="about-main">
           <section class="about-block prose">
-            <h2>Background</h2>
+            <h2>Research Focus</h2>
             <p>
-              I'm <strong>{SITE.fullName}</strong>, a Quantitative Researcher experienced in
-              statistical arbitrage, deep generative modeling, and systematic trading systems.
+              I'm <strong>{SITE.fullName}</strong>. My research centers on two directions:
             </p>
+            <ul>
+              {
+                RESEARCH_TRACKS.map((track) => (
+                  <li>
+                    <strong>{track.label}:</strong> {track.description}
+                  </li>
+                ))
+              }
+            </ul>
             <p>
-              I maintain this site as an open notebook for my research write-ups, technical notes,
-              and selected projects.
+              On this website, <a href="/projects/">Research Projects</a> document original problem
+              formulations, architectures, and empirical results, while the <a href="/blog/">Blog</a>
+              hosts mathematical derivations, paper notes, and implementation tutorials.
             </p>
           </section>
 
@@ -50,13 +62,6 @@ import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
                     </div>
                     <div class="timeline-role">{item.role}</div>
                     <p class="timeline-summary">{item.summary}</p>
-                    {item.highlights && (
-                      <ul class="timeline-bullets">
-                        {item.highlights.map((h) => (
-                          <li>{h}</li>
-                        ))}
-                      </ul>
-                    )}
                   </li>
                 ))
               }
@@ -90,17 +95,29 @@ import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
               </li>
             </ul>
           </div>
+
+          <div class="aside-card">
+            <div class="aside-label">Topics</div>
+            <div class="topic-cloud">
+              {
+                RESEARCH_TRACKS.flatMap((t) => t.keywords).map((kw) => (
+                  <span class="tag-pill">{kw}</span>
+                ))
+              }
+            </div>
+          </div>
         </aside>
       </div>
 
       {
-        RESEARCH_HIGHLIGHTS.length > 0 && (
+        highlighted.length > 0 && (
           <div class="about-highlights">
             <ResearchHighlights
               title="Research Highlights"
-              moreHref="/notes/"
-              moreLabel="All notes →"
+              moreHref="/projects/"
+              moreLabel="All projects →"
               showFilters={true}
+              items={highlighted}
             />
           </div>
         )
@@ -118,7 +135,7 @@ import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
   .page-head {
     padding-bottom: 32px;
     border-bottom: 1px solid var(--rule);
-    max-width: 72ch;
+    max-width: 74ch;
   }
 
   .page-title {
@@ -130,6 +147,11 @@ import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
     font-size: 17.5px;
     color: var(--muted);
     margin: 0;
+  }
+
+  .page-lede strong {
+    color: var(--ink-soft);
+    font-weight: 600;
   }
 
   .about-grid {
@@ -216,14 +238,6 @@ import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
     margin: 0;
   }
 
-  .timeline-bullets {
-    margin: 10px 0 0;
-    padding-left: 1.25em;
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.58;
-  }
-
   .about-aside {
     display: flex;
     flex-direction: column;
@@ -281,6 +295,12 @@ import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
 
   .connect-list a:hover {
     color: var(--feat);
+  }
+
+  .topic-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   @media (max-width: 900px) {

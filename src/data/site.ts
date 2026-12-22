@@ -1,9 +1,10 @@
 export const SITE = {
   name: 'Evan Chen',
   fullName: 'Tsung-Yu (Evan) Chen',
-  role: 'Quantitative Researcher',
+  role: 'Researcher',
+  tagline: 'Deep Generative Models · Multi-Player CFR · Mean Field Games',
   description:
-    'Personal website, portfolio, and research notes of Tsung-Yu (Evan) Chen — Quantitative Researcher.',
+    'Personal website, research projects, and technical blog of Tsung-Yu (Evan) Chen — researching Diffusion / Deep Generative Models, Multi-Player Counterfactual Regret Minimization (CFR), and Mean Field Games.',
   url: 'https://evanchen0830.github.io',
   email: 'tsung.yu.chen0830@gmail.com',
   github: 'https://github.com/EvanChen0830',
@@ -11,8 +12,8 @@ export const SITE = {
 };
 
 export const NAV_ITEMS = [
-  { label: 'Notes', href: '/notes/' },
   { label: 'Projects', href: '/projects/' },
+  { label: 'Blog', href: '/blog/' },
   { label: 'About', href: '/about/' },
 ] as const;
 
@@ -21,7 +22,6 @@ export interface ExperienceItem {
   role: string;
   period: string;
   summary: string;
-  highlights?: string[];
   kind: 'work' | 'education' | 'award';
 }
 
@@ -32,7 +32,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: 'Until Oct',
     kind: 'work',
     summary:
-      'Researched and developed statistical arbitrage pipelines, high-dimensional signal extraction models, and deep generative architectures for financial time series.',
+      'Researched statistical modeling pipelines, high-dimensional signal extraction, and deep generative architectures for financial time series.',
   },
   {
     org: 'VICI',
@@ -40,7 +40,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: 'Prior',
     kind: 'work',
     summary:
-      'Researched and developed systematic algorithmic trading strategies and statistical arbitrage models.',
+      'Researched and developed systematic algorithmic trading strategies and statistical models.',
   },
   {
     org: 'National Tsing Hua University (NTHU)',
@@ -48,7 +48,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: '2019 – 2021',
     kind: 'education',
     summary:
-      'Graduate research and quantitative foundation in statistical modeling, linear algebra, and machine learning.',
+      'Graduate training in statistical modeling, mathematical optimization, and machine learning.',
   },
   {
     org: 'WorldQuant Global Alphathon 2022',
@@ -56,6 +56,6 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: '2022',
     kind: 'award',
     summary:
-      'Ranked Top 29 globally out of 1,022 competing teams, developing and deploying 90+ systematic algorithmic alpha strategies.',
+      'Ranked Top 29 globally out of 1,022 competing teams.',
   },
 ];

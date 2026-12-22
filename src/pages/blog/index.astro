@@ -1,0 +1,461 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TRACK_MAP, type BlogTrackSlug } from '../../data/tracks';
+import { formatDate, getAllBlogPosts } from '../../lib/content';
+
+const posts = await getAllBlogPosts();
+const trackOrder: BlogTrackSlug[] = ['diffusion', 'cfr-mfg', 'notes'];
+const allTags = Array.from(new Set(posts.flatMap((p) => p.tags))).sort();
+---
+
+<BaseLayout
+  title="Blog"
+  description="Technical blog on Diffusion / Deep Generative Models, Multi-Player Counterfactual Regret Minimization (CFR), and Mean Field Games by Evan Chen."
+>
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" />
+        Technical Blog · {posts.length} {posts.length === 1 ? 'Post' : 'Posts'}
+      </span>
+      <h1 class="display-title page-title">Blog</h1>
+      <p class="page-lede">
+        Mathematical derivations, intuition, paper reading notes, and implementation walkthroughs on
+        <strong>Diffusion / Deep Generative Models</strong>, <strong>Multi-Player CFR</strong>, and
+        <strong>Mean Field Games</strong>.
+      </p>
+
+      <div class="filter-bar" role="group" aria-label="Filter blog posts by topic track">
+        <button type="button" class="filter-pill is-active" data-blog-track="all">
+          All ({posts.length})
+        </button>
+        {
+          trackOrder.map((slug) => {
+            const count = posts.filter((p) => p.track === slug).length;
+            return (
+              <button type="button" class="filter-pill" data-blog-track={slug}>
+                {TRACK_MAP[slug].shortLabel} ({count})
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <div class="active-tag-banner" id="active-tag-banner" hidden>
+        <span>Filtered by tag: <strong id="active-tag-name"></strong></span>
+        <button type="button" id="clear-tag-btn" class="clear-tag-btn">Clear ×</button>
+      </div>
+    </header>
+
+    {
+      posts.length === 0 ? (
+        <div class="empty-state">
+          <p>No blog posts published yet — first essays on Diffusion and Multi-Player CFR / Mean Field Games are coming soon.</p>
+          <p class="empty-hint">
+            Add Markdown or MDX posts under <code>src/content/blog/</code> with{' '}
+            <code>track: "diffusion"</code> or <code>track: "cfr-mfg"</code>.
+          </p>
+        </div>
+      ) : (
+        <div class="blog-layout">
+          <div class="blog-list" id="blog-list">
+            {posts.map((post) => (
+              <article
+                class={`post-card accent-${post.accent}`}
+                data-track={post.track}
+                data-tags={post.tags.join(',')}
+              >
+                <div class="post-card-top">
+                  <div class="post-card-badges">
+                    <span class="badge">
+                      <span class="eyebrow-dot" />
+                      {post.trackShortLabel}
+                    </span>
+                    {post.series && <span class="series-tag">{post.series}</span>}
+                  </div>
+                  <div class="post-card-meta">
+                    <time datetime={post.date.toISOString()}>{formatDate(post.date, 'long')}</time>
+                    <span>·</span>
+                    <span>{post.readingTime} min read</span>
+                  </div>
+                </div>
+
+                <h2>
+                  <a href={post.href}>{post.title}</a>
+                </h2>
+                <p class="post-card-desc">{post.description}</p>
+
+                <div class="post-card-bottom">
+                  <div class="post-card-tags">
+                    {post.tags.map((t) => (
+                      <button type="button" class="tag-pill tag-btn" data-tag-pick={t}>
+                        #{t}
+                      </button>
+                    ))}
+                  </div>
+                  <a href={post.href} class="post-read-link">
+                    Read post →
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <aside class="blog-sidebar">
+            {allTags.length > 0 && (
+              <div class="sidebar-box">
+                <div class="sidebar-label">Tags</div>
+                <div class="sidebar-tags">
+                  {allTags.map((tag) => (
+                    <button type="button" class="tag-pill tag-btn" data-tag-pick={tag}>
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div class="sidebar-box">
+              <div class="sidebar-label">Subscribe</div>
+              <p class="sidebar-note">Follow new technical essays and derivations via RSS.</p>
+              <a href="/rss.xml" class="btn">RSS Feed ↗</a>
+            </div>
+          </aside>
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .page-title {
+    font-size: clamp(34px, 4.8vw, 48px);
+    margin: 12px 0 14px;
+  }
+
+  .page-lede {
+    font-size: 17.5px;
+    color: var(--muted);
+    max-width: 68ch;
+    margin: 0 0 22px;
+  }
+
+  .page-lede strong {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink);
+    border-color: var(--rule-strong);
+  }
+
+  .filter-pill.is-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .active-tag-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  .active-tag-banner[hidden] {
+    display: none;
+  }
+
+  .clear-tag-btn {
+    border: 0;
+    background: transparent;
+    color: var(--guide);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .empty-state {
+    margin-top: 36px;
+    padding: 36px 32px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    max-width: 66ch;
+  }
+
+  .empty-state p {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+  .empty-hint {
+    font-size: 14px !important;
+    color: var(--muted) !important;
+    margin-bottom: 0 !important;
+  }
+
+  .empty-hint code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  .blog-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 44px;
+    padding-top: 34px;
+    align-items: start;
+  }
+
+  .blog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .post-card {
+    padding: 24px 26px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent, var(--feat));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .post-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .post-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .series-tag {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+
+  .post-card-meta {
+    display: flex;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .post-card h2 {
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 500;
+    margin: 0 0 10px;
+    line-height: 1.24;
+  }
+
+  .post-card h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .post-card h2 a:hover {
+    color: var(--accent, var(--feat));
+  }
+
+  .post-card-desc {
+    font-size: 15px;
+    line-height: 1.62;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+
+  .post-card-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .post-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-btn {
+    cursor: pointer;
+  }
+
+  .post-read-link {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--accent, var(--feat));
+    text-decoration: none;
+  }
+
+  .blog-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+
+  .sidebar-box {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+  }
+
+  .sidebar-label {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .sidebar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sidebar-note {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    line-height: 1.52;
+  }
+
+  @media (max-width: 900px) {
+    .blog-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .blog-sidebar {
+      position: static;
+    }
+  }
+</style>
+
+<script>
+  const trackBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-blog-track]'));
+  const tagBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-pick]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#blog-list .post-card'));
+  const tagBanner = document.getElementById('active-tag-banner');
+  const tagNameEl = document.getElementById('active-tag-name');
+  const clearTagBtn = document.getElementById('clear-tag-btn');
+
+  const params = new URLSearchParams(window.location.search);
+  let activeTrack = params.get('track') || 'all';
+  let activeTag = params.get('tag') || '';
+
+  function syncUrl() {
+    const url = new URL(window.location.href);
+    if (activeTrack === 'all') url.searchParams.delete('track');
+    else url.searchParams.set('track', activeTrack);
+    if (!activeTag) url.searchParams.delete('tag');
+    else url.searchParams.set('tag', activeTag);
+    window.history.replaceState({}, '', url);
+  }
+
+  function applyFilters() {
+    trackBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.blogTrack === activeTrack));
+
+    if (tagBanner && tagNameEl) {
+      if (activeTag) {
+        tagBanner.hidden = false;
+        tagNameEl.textContent = `#${activeTag}`;
+      } else {
+        tagBanner.hidden = true;
+      }
+    }
+
+    cards.forEach((card) => {
+      const trackOk = activeTrack === 'all' || card.dataset.track === activeTrack;
+      const tags = (card.dataset.tags || '').split(',');
+      const tagOk = !activeTag || tags.includes(activeTag);
+      card.hidden = !(trackOk && tagOk);
+    });
+  }
+
+  trackBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTrack = btn.dataset.blogTrack || 'all';
+      syncUrl();
+      applyFilters();
+    });
+  });
+
+  tagBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const picked = btn.dataset.tagPick || '';
+      activeTag = activeTag === picked ? '' : picked;
+      syncUrl();
+      applyFilters();
+    });
+  });
+
+  clearTagBtn?.addEventListener('click', () => {
+    activeTag = '';
+    syncUrl();
+    applyFilters();
+  });
+
+  applyFilters();
+</script>

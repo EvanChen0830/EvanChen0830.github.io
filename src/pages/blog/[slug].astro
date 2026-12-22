@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getAllBlogPosts, type NormalizedBlogPost } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getAllBlogPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post, allPosts: posts },
+  }));
+}
+
+interface Props {
+  post: NormalizedBlogPost;
+  allPosts: NormalizedBlogPost[];
+}
+
+const { post, allPosts } = Astro.props;
+const { Content, headings } = await render(post.entry);
+const related = allPosts
+  .filter((p) => p.href !== post.href)
+  .sort((a, b) => (a.track === post.track ? -1 : 1) - (b.track === post.track ? -1 : 1))
+  .slice(0, 2);
+---
+
+<ArticleLayout post={post} headings={headings} related={related}>
+  <Content />
+</ArticleLayout>

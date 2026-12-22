@@ -1,39 +1,44 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ResearchHighlights from '../components/ResearchHighlights.astro';
-import { EXPERIENCE, SITE } from '../data/site';
-import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
-import { PROJECTS } from '../data/projects';
-import { formatDate, getAllArticles } from '../lib/content';
+import { SITE } from '../data/site';
+import { RESEARCH_TRACKS } from '../data/tracks';
+import { formatDate, getAllBlogPosts, getAllProjects, getHighlightedProjects } from '../lib/content';
 
-const articles = await getAllArticles();
-const featuredProjects = PROJECTS.filter((p) => p.featured);
-const latestArticles = articles.slice(0, 6);
+const [projects, highlighted, posts] = await Promise.all([
+  getAllProjects(),
+  getHighlightedProjects(),
+  getAllBlogPosts(),
+]);
+
+const recentPosts = posts.slice(0, 6);
 ---
 
 <BaseLayout description={SITE.description}>
   <div class="container">
-    <!-- Hero -->
+    <!-- Pure Researcher Hero -->
     <section class="hero">
       <div class="hero-copy">
         <span class="eyebrow">
           <span class="eyebrow-dot" />
-          {SITE.role}
+          {SITE.tagline}
         </span>
         <h1 class="display-title hero-title">{SITE.fullName}</h1>
         <p class="hero-lead">
-          Hi, I'm <strong>{SITE.fullName}</strong> — a Quantitative Researcher working on
-          statistical arbitrage, deep generative modeling, and systematic trading systems.
+          I study <strong>deep generative models</strong> (diffusion &amp; score-based modeling) and
+          <strong>multi-agent game theory</strong> — specifically <strong>Counterfactual Regret
+          Minimization (CFR)</strong> in multi-player games and <strong>Mean Field Games (MFG)</strong>.
         </p>
         <p class="hero-sub">
-          This site is my personal portfolio and open research notebook. New research highlights,
-          projects, and technical write-ups are in progress.
+          This site separates my work into two tracks: <strong>Research Projects</strong> (original
+          problem formulations, experiments, and artifacts) and <strong>Blog</strong> (mathematical
+          derivations, intuition, and technical essays).
         </p>
 
         <div class="hero-actions">
-          <a href="/notes/" class="btn btn-primary">Notes &amp; Writing →</a>
-          <a href="/projects/" class="btn">Projects</a>
-          <a href="/about/" class="btn">About &amp; Experience</a>
+          <a href="/projects/" class="btn btn-primary">Research Projects →</a>
+          <a href="/blog/" class="btn">Read the Blog</a>
+          <a href="/about/" class="btn">About</a>
         </div>
 
         <div class="hero-links">
@@ -47,100 +52,105 @@ const latestArticles = articles.slice(0, 6);
         </div>
       </div>
 
-      <aside class="hero-card" aria-label="At a glance">
-        <div class="hero-card-label">At a glance</div>
+      <aside class="hero-card" aria-label="Research profile">
+        <div class="hero-card-label">Research Profile</div>
         <dl class="glance-list">
           <div>
-            <dt>Role</dt>
-            <dd>Quantitative Researcher</dd>
+            <dt>Primary Themes</dt>
+            <dd>Diffusion &amp; Deep Generative Models · Multi-Player CFR · Mean Field Games</dd>
           </div>
           <div>
-            <dt>Experience</dt>
-            <dd><strong>Vatic Labs</strong> &amp; <strong>VICI</strong></dd>
+            <dt>Projects</dt>
+            <dd>{projects.length > 0 ? `${projects.length} published research projects` : 'New research projects coming soon'}</dd>
           </div>
           <div>
-            <dt>Education</dt>
-            <dd>M.S., National Tsing Hua University (NTHU)</dd>
+            <dt>Blog</dt>
+            <dd>{posts.length > 0 ? `${posts.length} technical essays & derivations` : 'New essays & derivations coming soon'}</dd>
           </div>
           <div>
-            <dt>Recognition</dt>
-            <dd>WorldQuant Global Alphathon 2022 — Top 29 / 1,022 teams globally</dd>
+            <dt>Background</dt>
+            <dd>M.S. NTHU · Former Quantitative Researcher (<a href="/about/">full timeline →</a>)</dd>
           </div>
         </dl>
       </aside>
     </section>
 
-    <!-- Research Highlights (auto-hidden while src/data/highlights.ts is empty) -->
+    <!-- Two Research Areas -->
+    <section class="home-section">
+      <div class="section-header">
+        <h2>Research Focus</h2>
+        <a href="/projects/" class="section-link">Explore projects →</a>
+      </div>
+      <div class="tracks-grid">
+        {
+          RESEARCH_TRACKS.map((track, idx) => {
+            const projCount = projects.filter((p) => p.track === track.slug).length;
+            const blogCount = posts.filter((b) => b.track === track.slug).length;
+            return (
+              <div class={`track-card accent-${track.accent}`}>
+                <div class="track-top">
+                  <span class="track-idx">Track 0{idx + 1}</span>
+                  <span class="track-counts">
+                    {projCount} {projCount === 1 ? 'project' : 'projects'} · {blogCount}{' '}
+                    {blogCount === 1 ? 'post' : 'posts'}
+                  </span>
+                </div>
+                <h3>{track.label}</h3>
+                <p class="track-tagline">{track.tagline}</p>
+                <p class="track-desc">{track.description}</p>
+                <div class="track-keywords">
+                  {track.keywords.map((kw) => (
+                    <span class="tag-pill">{kw}</span>
+                  ))}
+                </div>
+                <div class="track-links">
+                  <a href={`/projects/?track=${track.slug}`}>Projects →</a>
+                  <a href={`/blog/?track=${track.slug}`}>Blog posts →</a>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <!-- Research Highlights (auto-appears when projects have highlight: true) -->
     {
-      RESEARCH_HIGHLIGHTS.length > 0 && (
+      highlighted.length > 0 && (
         <div class="home-section">
           <ResearchHighlights
             title="Research Highlights"
-            moreHref="/notes/"
-            moreLabel="All notes →"
+            moreHref="/projects/"
+            moreLabel={`All projects (${projects.length}) →`}
             showFilters={true}
+            items={highlighted}
           />
         </div>
       )
     }
 
-    <!-- Featured Projects (auto-hidden while src/data/projects.ts is empty) -->
+    <!-- Recent Blog Posts (auto-appears when blog posts exist) -->
     {
-      featuredProjects.length > 0 && (
+      recentPosts.length > 0 && (
         <section class="home-section">
           <div class="section-header">
-            <h2>Selected Projects</h2>
-            <a href="/projects/" class="section-link">All projects ({PROJECTS.length}) →</a>
+            <h2>Recent Blog Posts</h2>
+            <a href="/blog/" class="section-link">All posts ({posts.length}) →</a>
           </div>
-          <div class="project-grid">
-            {featuredProjects.map((project) => (
-              <article class={`project-card accent-${project.accent}`}>
-                <div class="project-top">
+          <div class="post-list">
+            {recentPosts.map((post) => (
+              <a href={post.href} class={`post-row accent-${post.accent}`}>
+                <div class="post-row-meta">
                   <span class="badge">
                     <span class="eyebrow-dot" />
-                    {project.category}
+                    {post.trackShortLabel}
                   </span>
-                  <span class="project-year">{project.year}</span>
+                  <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
+                  <span>{post.readingTime} min</span>
                 </div>
-                <h3>{project.title}</h3>
-                <p class="project-subtitle">{project.subtitle}</p>
-                <p class="project-summary">{project.summary}</p>
-                <div class="project-links">
-                  {project.links.map((link) => (
-                    <a href={link.href} class="project-link">
-                      {link.label} →
-                    </a>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )
-    }
-
-    <!-- Latest Notes (auto-hidden while src/content/notes/ is empty) -->
-    {
-      latestArticles.length > 0 && (
-        <section class="home-section">
-          <div class="section-header">
-            <h2>Latest Notes</h2>
-            <a href="/notes/" class="section-link">All {articles.length} notes →</a>
-          </div>
-          <div class="note-list">
-            {latestArticles.map((article) => (
-              <a href={article.href} class={`note-row accent-${article.accent}`}>
-                <div class="note-row-meta">
-                  <span class="badge">
-                    <span class="eyebrow-dot" />
-                    {article.category}
-                  </span>
-                  <time datetime={article.date.toISOString()}>{formatDate(article.date)}</time>
-                  <span>{article.readingTime} min</span>
-                </div>
-                <div class="note-row-body">
-                  <h3>{article.title}</h3>
-                  <p>{article.description}</p>
+                <div class="post-row-body">
+                  <h3>{post.title}</h3>
+                  <p>{post.description}</p>
                 </div>
               </a>
             ))}
@@ -148,28 +158,6 @@ const latestArticles = articles.slice(0, 6);
         </section>
       )
     }
-
-    <!-- Experience Snapshot -->
-    <section class="home-section">
-      <div class="section-header">
-        <h2>Experience &amp; Honors</h2>
-        <a href="/about/" class="section-link">Full biography →</a>
-      </div>
-      <div class="exp-grid">
-        {
-          EXPERIENCE.map((item) => (
-            <div class="exp-card">
-              <div class="exp-top">
-                <strong>{item.org}</strong>
-                <span>{item.period}</span>
-              </div>
-              <div class="exp-role">{item.role}</div>
-              <p>{item.summary}</p>
-            </div>
-          ))
-        }
-      </div>
-    </section>
   </div>
 </BaseLayout>
 
@@ -207,6 +195,11 @@ const latestArticles = articles.slice(0, 6);
     color: var(--muted);
     margin: 0 0 28px;
     max-width: 58ch;
+  }
+
+  .hero-sub strong {
+    color: var(--ink-soft);
+    font-weight: 600;
   }
 
   .hero-actions {
@@ -277,24 +270,29 @@ const latestArticles = articles.slice(0, 6);
     color: var(--ink-soft);
   }
 
-  .glance-list strong {
-    color: var(--ink);
+  .glance-list dd a {
+    color: var(--feat);
+    text-decoration: none;
+  }
+
+  .glance-list dd a:hover {
+    text-decoration: underline;
   }
 
   .home-section {
     padding-top: 52px;
   }
 
-  .project-grid {
+  .tracks-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 22px;
   }
 
-  .project-card {
+  .track-card {
     display: flex;
     flex-direction: column;
-    padding: 24px;
+    padding: 26px 28px;
     background: var(--surface);
     border: 1px solid var(--rule);
     border-top: 3px solid var(--accent, var(--feat));
@@ -302,36 +300,46 @@ const latestArticles = articles.slice(0, 6);
     box-shadow: var(--shadow-sm);
   }
 
-  .project-top {
+  .track-top {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
   }
 
-  .project-year {
-    font-family: var(--mono);
-    font-size: 12px;
+  .track-idx {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent, var(--feat));
+    font-weight: 600;
+  }
+
+  .track-counts {
     color: var(--muted);
   }
 
-  .project-card h3 {
+  .track-card h3 {
     font-family: var(--serif);
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 500;
     color: var(--ink);
-    margin: 0 0 6px;
+    margin: 0 0 8px;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
   }
 
-  .project-subtitle {
-    font-size: 13.5px;
+  .track-tagline {
+    font-size: 14px;
     font-weight: 500;
     color: var(--accent, var(--feat));
     margin: 0 0 12px;
+    line-height: 1.48;
   }
 
-  .project-summary {
+  .track-desc {
     font-size: 14.5px;
     line-height: 1.62;
     color: var(--muted);
@@ -339,28 +347,39 @@ const latestArticles = articles.slice(0, 6);
     flex: 1;
   }
 
-  .project-links {
+  .track-keywords {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 16px;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .track-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
     padding-top: 14px;
     border-top: 1px solid var(--rule);
-  }
-
-  .project-link {
     font-family: var(--mono);
     font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ink);
-    text-decoration: none;
   }
 
-  .note-list {
+  .track-links a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .track-links a:hover {
+    color: var(--accent, var(--feat));
+  }
+
+  .post-list {
     display: flex;
     flex-direction: column;
   }
 
-  .note-row {
+  .post-row {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
     gap: 12px 28px;
@@ -370,13 +389,18 @@ const latestArticles = articles.slice(0, 6);
     border-radius: var(--radius-md);
     text-decoration: none;
     color: inherit;
+    transition: background-color 0.14s ease;
   }
 
-  .note-row:hover {
+  .post-row:hover {
     background: var(--surface);
   }
 
-  .note-row-meta {
+  .post-row:hover h3 {
+    color: var(--accent, var(--feat));
+  }
+
+  .post-row-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -386,7 +410,7 @@ const latestArticles = articles.slice(0, 6);
     color: var(--muted);
   }
 
-  .note-row-body h3 {
+  .post-row-body h3 {
     font-family: var(--serif);
     font-size: 21px;
     font-weight: 500;
@@ -394,74 +418,29 @@ const latestArticles = articles.slice(0, 6);
     margin: 0 0 6px;
   }
 
-  .note-row-body p {
+  .post-row-body p {
     font-size: 14.5px;
     line-height: 1.58;
     color: var(--muted);
     margin: 0;
   }
 
-  .exp-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .exp-card {
-    padding: 20px 22px;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-  }
-
-  .exp-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 4px;
-  }
-
-  .exp-top strong {
-    font-family: var(--serif);
-    font-size: 19px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .exp-top span {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .exp-role {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--feat);
-    margin-bottom: 8px;
-  }
-
-  .exp-card p {
-    font-size: 14px;
-    line-height: 1.58;
-    color: var(--muted);
-    margin: 0;
-  }
-
   @media (max-width: 900px) {
-    .hero {
-      grid-template-columns: 1fr;
-      gap: 28px;
-    }
-
-    .project-grid,
-    .exp-grid {
+    .hero,
+    .tracks-grid {
       grid-template-columns: 1fr;
     }
 
-    .note-row {
+    .post-row {
       grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .post-row-meta {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
   }
 </style>

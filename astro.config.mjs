@@ -28,6 +28,7 @@ export default defineConfig({
     },
   },
   redirects: {
-    '/archives/': '/notes/',
+    '/archives/': '/blog/',
+    '/notes/': '/blog/',
   },
 });

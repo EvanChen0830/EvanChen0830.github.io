@@ -1,7 +1,5 @@
 import type { APIRoute } from 'astro';
-import { PROJECTS } from '../data/projects';
-import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
-import { getAllArticles } from '../lib/content';
+import { getAllBlogPosts, getAllProjects } from '../lib/content';
 
 function stripMarkdown(md: string | undefined): string {
   if (!md) return '';
@@ -16,40 +14,32 @@ function stripMarkdown(md: string | undefined): string {
 }
 
 export const GET: APIRoute = async () => {
-  const articles = await getAllArticles();
+  const [projects, posts] = await Promise.all([getAllProjects(), getAllBlogPosts()]);
 
   const docs = [
-    ...articles.map((a) => ({
-      title: a.title,
-      description: a.description,
-      href: a.href,
-      kind: a.category,
-      tags: a.tags,
-      content: stripMarkdown(a.entry.body),
-    })),
-    ...RESEARCH_HIGHLIGHTS.map((h) => ({
-      title: h.title,
-      description: h.tldr,
-      href: h.href,
-      kind: `Highlight · ${h.venue}`,
-      tags: h.categories.map((c) => c.label),
-      content: `${h.tldr} ${h.abstract ?? ''}`,
-    })),
-    ...PROJECTS.map((p) => ({
+    ...projects.map((p) => ({
       title: p.title,
-      description: `${p.subtitle} — ${p.summary}`,
-      href: p.links[0]?.href ?? '/projects/',
-      kind: `Project · ${p.category}`,
-      tags: p.tags,
-      content: (p.metrics ?? []).join(' '),
+      description: p.description,
+      href: p.href,
+      kind: `Project · ${p.trackShortLabel}`,
+      tags: [p.track, ...p.topics],
+      content: `${p.abstract ?? ''} ${p.keyResults.join(' ')} ${stripMarkdown(p.entry.body)}`,
+    })),
+    ...posts.map((b) => ({
+      title: b.title,
+      description: b.description,
+      href: b.href,
+      kind: `Blog · ${b.trackShortLabel}`,
+      tags: [b.track, ...b.tags],
+      content: stripMarkdown(b.entry.body),
     })),
     {
       title: 'About — Tsung-Yu (Evan) Chen',
-      description: 'Biography, experience, education, honors, and contact links.',
+      description: 'Research focus on Diffusion / Deep Generative Models, Multi-Player CFR, Mean Field Games, and background.',
       href: '/about/',
       kind: 'Page',
-      tags: ['about', 'biography', 'experience'],
-      content: 'Tsung-Yu Evan Chen Vatic Labs VICI National Tsing Hua University WorldQuant Global Alphathon',
+      tags: ['about', 'diffusion', 'cfr', 'mean-field-games'],
+      content: 'Tsung-Yu Evan Chen Diffusion Deep Generative Models Counterfactual Regret Minimization CFR Mean Field Games Vatic Labs VICI NTHU',
     },
   ];
 

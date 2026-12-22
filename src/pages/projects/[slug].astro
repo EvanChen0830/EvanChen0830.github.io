@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { getAllProjects, type NormalizedProject } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getAllProjects();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project, allProjects: projects },
+  }));
+}
+
+interface Props {
+  project: NormalizedProject;
+  allProjects: NormalizedProject[];
+}
+
+const { project, allProjects } = Astro.props;
+const { Content, headings } = await render(project.entry);
+const related = allProjects
+  .filter((p) => p.href !== project.href)
+  .sort((a, b) => (a.track === project.track ? -1 : 1) - (b.track === project.track ? -1 : 1))
+  .slice(0, 2);
+---
+
+<ProjectLayout project={project} headings={headings} related={related}>
+  <Content />
+</ProjectLayout>

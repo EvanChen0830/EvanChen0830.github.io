@@ -1,15 +1,19 @@
-# Evan Chen — Personal Website & Research Notebook
+# Evan Chen — Research Projects & Technical Blog
 
-Personal portfolio and research notebook built with [Astro](https://astro.build), MDX, and build-time KaTeX math rendering. Deployed automatically to GitHub Pages at [evanchen0830.github.io](https://evanchen0830.github.io/).
+Personal academic website built with [Astro 5](https://astro.build), MDX, and build-time KaTeX math rendering. Focused on **Diffusion & Deep Generative Models** and **Multi-Player CFR & Mean Field Games**.
 
-## Architecture
+## Content Architecture
 
-- **Framework**: Astro 5 (static output, MDX, Sitemap, RSS)
-- **Design**: Editorial academic aesthetic — warm archival paper light mode & deep charcoal ink dark mode, `Newsreader` display headings, `Inter` body text, `JetBrains Mono` metadata, top navigation (`Notes` / `Projects` / `About`), `⌘K` instant search modal, and sticky right-rail scroll-spy Table of Contents on articles.
-- **Math**: Build-time `remark-math` + `rehype-katex` with self-hosted KaTeX CSS/fonts.
-- **Reusable Components**:
-  - `<ResearchHighlights />` — `nturll.xyz/about`-style horizontal highlight showcase (left inline SVG or image teaser + right metadata, category filter pills, action buttons, and collapsible Abstract). Automatically hidden while `src/data/highlights.ts` is empty.
-  - `<SvgFig />`, `<Callout />`, `<Mermaid />`, `<Protected />` (PBKDF2 + AES-256-GCM Web Crypto password gate).
+The site separates writing into two distinct collections:
+
+1. **Research Projects** (`src/content/projects/*.{md,mdx}` → `/projects/<slug>/`)
+   - Academic Project Page layout (`ProjectLayout.astro`): centered title/authors/venue header, action links (`Paper`, `Code`, `Slides`, `Demo`), full-width teaser visual (`diagram` inline SVG or `image`), formal `Abstract`, `Key Contributions`, and full write-up with sticky TOC.
+   - Any project with `highlight: true` automatically appears in the `nturll.xyz/about`-style **Research Highlights** showcase on `/` and `/about/`.
+   - Supported tracks: `track: "diffusion"` or `track: "cfr-mfg"`.
+
+2. **Blog** (`src/content/blog/*.{md,mdx}` → `/blog/<slug>/`)
+   - Editorial long-form reading layout (`ArticleLayout.astro`) for derivations, paper notes, and tutorials.
+   - Supported tracks: `track: "diffusion"`, `track: "cfr-mfg"`, or `track: "notes"`.
 
 ## Local Development
 
@@ -20,13 +24,45 @@ npm run check     # TypeScript & Astro type checks
 npm run build     # Production build into ./dist
 ```
 
-## Where to Add New Content
+## Example Front Matter
 
-- **Notes / Articles**: add `.md` or `.mdx` files under `src/content/notes/` (routed at `/notes/<slug>/`).
-- **Research Highlights**: add entries to `src/data/highlights.ts` (automatically shown on `/` and `/about/`).
-- **Projects**: add entries to `src/data/projects.ts` (shown on `/projects/` and featured ones on `/`).
-- **Inline SVG Diagrams**: drop SVGs into `src/assets/diagrams/` and reference via `<SvgFig src="..." />` or `diagram: "..."` in highlights.
-- **Profile / Experience**: edit `src/data/site.ts`.
+### New Research Project (`src/content/projects/my-project.mdx`)
+
+```yaml
+---
+title: "My Research Project"
+subtitle: "Concise subtitle"
+description: "One-sentence TL;DR shown in Research Highlights and meta tags."
+abstract: "Full academic abstract shown in the Project Page and collapsible Abstract toggle."
+date: 2026-12-22
+status: "Active" # Active | Preprint | Published | In Progress | Open-Source
+venue: "Research Project"
+authors: "Tsung-Yu (Evan) Chen"
+track: "cfr-mfg" # diffusion | cfr-mfg
+topics: ["Multi-Player CFR", "Mean Field Games"]
+highlight: true
+diagram: "cfr/teaser.svg" # optional: relative to src/assets/diagrams/
+# image: "/images/teaser.webp" # optional: static image under public/
+keyResults:
+  - "First key result or contribution"
+links:
+  - { label: "Code", href: "https://github.com/EvanChen0830/...", external: true }
+---
+```
+
+### New Blog Post (`src/content/blog/my-post.mdx`)
+
+```yaml
+---
+title: "Understanding Score-Based Diffusion"
+description: "Derivation of score matching, reverse-time SDEs, and probability flow ODEs."
+date: 2026-12-22
+track: "diffusion" # diffusion | cfr-mfg | notes
+series: "Diffusion Foundations" # optional
+tags: ["diffusion", "score-matching", "sde"]
+math: true
+---
+```
 
 ## Deployment
 
