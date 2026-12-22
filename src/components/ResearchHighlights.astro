@@ -1,5 +1,6 @@
 ---
 import { RESEARCH_HIGHLIGHTS, type ResearchHighlight } from '../data/highlights';
+import { SITE } from '../data/site';
 
 interface Props {
   title?: string;
@@ -12,7 +13,7 @@ interface Props {
 const {
   title = 'Research Highlights',
   moreHref = '/notes/',
-  moreLabel = 'All guides & notes →',
+  moreLabel = 'All notes →',
   showFilters = true,
   items = RESEARCH_HIGHLIGHTS,
 } = Astro.props;
@@ -27,116 +28,127 @@ const uniqueCategories = Array.from(
   new Set(items.flatMap((item) => item.categories.map((c) => c.label)))
 );
 
-function loadSvg(src: string): string {
+function loadSvg(src: string | undefined): string | null {
+  if (!src) return null;
   const key = `../assets/diagrams/${src}`;
-  const svg = rawSvgs[key];
-  if (!svg) {
-    throw new Error(`ResearchHighlights: missing diagram "${src}" (${key})`);
-  }
-  return svg;
+  return rawSvgs[key] ?? null;
 }
 ---
 
-<section class="rh-section" id="research-highlights" data-rh-root>
-  <div class="section-header rh-head">
-    <h2>{title}</h2>
-    <a href={moreHref} class="section-link">{moreLabel}</a>
-  </div>
-
-  {
-    showFilters && (
-      <div class="rh-filter-bar" role="group" aria-label="Filter research highlights by topic">
-        <button type="button" class="rh-filter is-active" data-rh-filter="all">
-          All ({items.length})
-        </button>
-        {uniqueCategories.map((cat) => (
-          <button type="button" class="rh-filter" data-rh-filter={cat}>
-            {cat}
-          </button>
-        ))}
+{
+  items.length > 0 && (
+    <section class="rh-section" id="research-highlights" data-rh-root>
+      <div class="section-header rh-head">
+        <h2>{title}</h2>
+        <a href={moreHref} class="section-link">{moreLabel}</a>
       </div>
-    )
-  }
 
-  <div class="rh-list">
-    {
-      items.map((item) => {
-        const catAttr = item.categories.map((c) => c.label).join('|');
-        const svgMarkup = loadSvg(item.diagram);
-        return (
-          <article class={`rh-item accent-${item.accent}`} data-rh-item data-categories={catAttr}>
-            <div class="rh-left">
-              <div class="rh-thumb">
-                <div class="fig-scroll rh-svg" role="img" aria-label={item.diagramAlt} set:html={svgMarkup} />
-                <button
-                  type="button"
-                  class="rh-expand fig-zoom-btn"
-                  data-fig-label={item.title}
-                  aria-label={`Expand diagram for ${item.title}`}
-                  title="Expand diagram"
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <polyline points="15 3 21 3 21 9" />
-                    <polyline points="9 21 3 21 3 15" />
-                    <line x1="21" y1="3" x2="14" y2="10" />
-                    <line x1="3" y1="21" x2="10" y2="14" />
-                  </svg>
-                  Zoom
-                </button>
-              </div>
-            </div>
+      {
+        showFilters && uniqueCategories.length > 1 && (
+          <div class="rh-filter-bar" role="group" aria-label="Filter research highlights by topic">
+            <button type="button" class="rh-filter is-active" data-rh-filter="all">
+              All ({items.length})
+            </button>
+            {uniqueCategories.map((cat) => (
+              <button type="button" class="rh-filter" data-rh-filter={cat}>
+                {cat}
+              </button>
+            ))}
+          </div>
+        )
+      }
 
-            <div class="rh-right">
-              <h3 class="rh-title">
-                <a href={item.href}>{item.title}</a>
-              </h3>
+      <div class="rh-list">
+        {
+          items.map((item) => {
+            const catAttr = item.categories.map((c) => c.label).join('|');
+            const svgMarkup = loadSvg(item.diagram);
+            return (
+              <article class={`rh-item accent-${item.accent}`} data-rh-item data-categories={catAttr}>
+                <div class="rh-left">
+                  <div class="rh-thumb">
+                    {svgMarkup ? (
+                      <>
+                        <div class="fig-scroll rh-svg" role="img" aria-label={item.mediaAlt} set:html={svgMarkup} />
+                        <button
+                          type="button"
+                          class="rh-expand fig-zoom-btn"
+                          data-fig-label={item.title}
+                          aria-label={`Expand diagram for ${item.title}`}
+                          title="Expand diagram"
+                        >
+                          Zoom
+                        </button>
+                      </>
+                    ) : item.image ? (
+                      <img src={item.image} alt={item.mediaAlt} class="rh-img" loading="lazy" decoding="async" />
+                    ) : (
+                      <div class="rh-placeholder" aria-hidden="true">
+                        <span>{item.year}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-              <div class="rh-meta">
-                <span class="rh-author"><strong>Tsung-Yu (Evan) Chen</strong></span>
-                <span class="rh-sep">·</span>
-                <span class="rh-stage">{item.stage}</span>
-                <span class="rh-sep">·</span>
-                <span class="rh-year">{item.year}</span>
-              </div>
+                <div class="rh-right">
+                  <h3 class="rh-title">
+                    <a href={item.href}>{item.title}</a>
+                  </h3>
 
-              <div class="rh-cats">
-                {item.categories.map((cat) => (
-                  <button
-                    type="button"
-                    class={`rh-cat accent-${cat.accent}`}
-                    data-rh-cat-pick={cat.label}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
+                  <div class="rh-meta">
+                    <span class="rh-author"><strong>{item.authors ?? SITE.fullName}</strong></span>
+                    <span class="rh-sep">·</span>
+                    <span class="rh-stage">{item.venue}</span>
+                    <span class="rh-sep">·</span>
+                    <span class="rh-year">{item.year}</span>
+                  </div>
 
-              <p class="rh-tldr">{item.tldr}</p>
+                  {item.categories.length > 0 && (
+                    <div class="rh-cats">
+                      {item.categories.map((cat) => (
+                        <button
+                          type="button"
+                          class={`rh-cat accent-${cat.accent}`}
+                          data-rh-cat-pick={cat.label}
+                        >
+                          {cat.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
-              <div class="rh-actions">
-                {item.links.map((link) => (
-                  <a
-                    href={link.href}
-                    class="rh-tag"
-                    target={link.external ? '_blank' : undefined}
-                    rel={link.external ? 'noopener noreferrer' : undefined}
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </div>
+                  <p class="rh-tldr">{item.tldr}</p>
 
-              <details class="rh-abstract">
-                <summary>Abstract</summary>
-                <p>{item.abstract}</p>
-              </details>
-            </div>
-          </article>
-        );
-      })
-    }
-  </div>
-</section>
+                  {item.links.length > 0 && (
+                    <div class="rh-actions">
+                      {item.links.map((link) => (
+                        <a
+                          href={link.href}
+                          class="rh-tag"
+                          target={link.external ? '_blank' : undefined}
+                          rel={link.external ? 'noopener noreferrer' : undefined}
+                        >
+                          {link.label}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
+                  {item.abstract && (
+                    <details class="rh-abstract">
+                      <summary>Abstract</summary>
+                      <p>{item.abstract}</p>
+                    </details>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </section>
+  )
+}
 
 <style>
   .rh-filter-bar {
@@ -210,6 +222,25 @@ function loadSvg(src: string): string {
   .rh-svg {
     overflow: hidden;
     border-radius: 4px;
+  }
+
+  .rh-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  .rh-placeholder {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-subtle);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
   }
 
   .rh-expand {

@@ -26,21 +26,15 @@ const { article, headings, related = [] } = Astro.props;
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <a href="/">Home</a>
           <span>/</span>
-          <a href="/research/">Research</a>
-          {
-            article.stage && (
-              <>
-                <span>/</span>
-                <a href={`/quant/${article.stage}/`}>{article.stageLabel}</a>
-              </>
-            )
-          }
+          <a href="/notes/">Notes</a>
+          <span>/</span>
+          <span>{article.category}</span>
         </nav>
 
         <header class="article-header">
           <span class="badge">
             <span class="eyebrow-dot" />
-            {article.stageLabel}
+            {article.category}
           </span>
           <h1>{article.title}</h1>
           <p class="article-lede">{article.description}</p>
@@ -54,7 +48,7 @@ const { article, headings, related = [] } = Astro.props;
               article.pdf && (
                 <>
                   <span class="article-meta-sep">·</span>
-                  <a href={article.pdf} class="pdf-link">Summary PDF ↗</a>
+                  <a href={article.pdf} class="pdf-link">PDF ↗</a>
                 </>
               )
             }
@@ -83,14 +77,14 @@ const { article, headings, related = [] } = Astro.props;
             <section class="related-section" aria-label="Continue reading">
               <div class="section-header">
                 <h2>Continue Reading</h2>
-                <a href="/research/" class="section-link">Research Hub →</a>
+                <a href="/notes/" class="section-link">All notes →</a>
               </div>
               <div class="related-grid">
                 {related.map((item) => (
                   <a href={item.href} class={`related-card accent-${item.accent}`}>
                     <span class="badge">
                       <span class="eyebrow-dot" />
-                      {item.stageLabel}
+                      {item.category}
                     </span>
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>

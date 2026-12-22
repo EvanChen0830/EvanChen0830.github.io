@@ -6,7 +6,7 @@ import { getAllArticles } from '../lib/content';
 export async function GET(context: APIContext) {
   const articles = await getAllArticles();
   return rss({
-    title: `${SITE.fullName} — Research Notes`,
+    title: `${SITE.fullName} — Notes`,
     description: SITE.description,
     site: context.site ?? SITE.url,
     items: articles.map((article) => ({
@@ -14,7 +14,7 @@ export async function GET(context: APIContext) {
       description: article.description,
       pubDate: article.date,
       link: article.href,
-      categories: [article.stageLabel, ...article.tags],
+      categories: [article.category, ...article.tags],
     })),
   });
 }

@@ -7,7 +7,7 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
 
 <BaseLayout
   title="Projects"
-  description="Selected quantitative research systems, deep generative modeling architectures, statistical geometry frameworks, and competitive achievements by Evan Chen."
+  description="Selected projects, systems, and technical artifacts by Evan Chen."
 >
   <div class="container">
     <header class="page-head">
@@ -15,70 +15,82 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
         <span class="eyebrow-dot" />
         Portfolio &amp; Artifacts
       </span>
-      <h1 class="display-title page-title">Selected Work</h1>
+      <h1 class="display-title page-title">Projects</h1>
       <p class="page-lede">
-        End-to-end quantitative research systems, mathematical frameworks, generative architectures,
-        and technical monographs built across HFT and MFT statistical arbitrage.
+        Selected systems, research artifacts, and technical builds.
       </p>
 
-      <div class="filter-bar" role="group" aria-label="Filter projects by category">
-        {
-          categories.map((cat, idx) => (
-            <button
-              type="button"
-              class:list={['filter-pill', { 'is-active': idx === 0 }]}
-              data-project-filter={cat}
-            >
-              {cat}
-            </button>
-          ))
-        }
-      </div>
+      {
+        categories.length > 2 && (
+          <div class="filter-bar" role="group" aria-label="Filter projects by category">
+            {categories.map((cat, idx) => (
+              <button
+                type="button"
+                class:list={['filter-pill', { 'is-active': idx === 0 }]}
+                data-project-filter={cat}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )
+      }
     </header>
 
-    <div class="projects-stack" id="projects-stack">
-      {
-        PROJECTS.map((project) => (
-          <article class={`proj-row accent-${project.accent}`} data-category={project.category}>
-            <div class="proj-aside">
-              <span class="badge">
-                <span class="eyebrow-dot" />
-                {project.category}
-              </span>
-              <span class="proj-year">{project.year}</span>
-              <div class="proj-tags">
-                {project.tags.map((t) => (
-                  <span class="tag-pill">{t}</span>
-                ))}
+    {
+      PROJECTS.length === 0 ? (
+        <div class="empty-state">
+          <p>Projects showcase is currently being updated.</p>
+          <p class="empty-hint">
+            Add entries in <code>src/data/projects.ts</code> to populate this page.
+          </p>
+        </div>
+      ) : (
+        <div class="projects-stack" id="projects-stack">
+          {PROJECTS.map((project) => (
+            <article class={`proj-row accent-${project.accent}`} data-category={project.category}>
+              <div class="proj-aside">
+                <span class="badge">
+                  <span class="eyebrow-dot" />
+                  {project.category}
+                </span>
+                <span class="proj-year">{project.year}</span>
+                <div class="proj-tags">
+                  {project.tags.map((t) => (
+                    <span class="tag-pill">{t}</span>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div class="proj-body">
-              <h2>{project.title}</h2>
-              <p class="proj-sub">{project.subtitle}</p>
-              <p class="proj-desc">{project.summary}</p>
-              <ul class="proj-metrics">
-                {project.metrics.map((m) => (
-                  <li>{m}</li>
-                ))}
-              </ul>
-              <div class="proj-links">
-                {project.links.map((link) => (
-                  <a
-                    href={link.href}
-                    class="btn"
-                    target={link.external ? '_blank' : undefined}
-                    rel={link.external ? 'noopener noreferrer' : undefined}
-                  >
-                    {link.label} →
-                  </a>
-                ))}
+              <div class="proj-body">
+                <h2>{project.title}</h2>
+                <p class="proj-sub">{project.subtitle}</p>
+                <p class="proj-desc">{project.summary}</p>
+                {project.metrics && project.metrics.length > 0 && (
+                  <ul class="proj-metrics">
+                    {project.metrics.map((m) => (
+                      <li>{m}</li>
+                    ))}
+                  </ul>
+                )}
+                <div class="proj-links">
+                  {project.links.map((link) => (
+                    <a
+                      href={link.href}
+                      class="btn"
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                    >
+                      {link.label} →
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
-          </article>
-        ))
-      }
-    </div>
+            </article>
+          ))}
+        </div>
+      )
+    }
   </div>
 </BaseLayout>
 
@@ -97,7 +109,37 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     font-size: 17.5px;
     color: var(--muted);
     max-width: 66ch;
-    margin: 0 0 24px;
+    margin: 0 0 20px;
+  }
+
+  .empty-state {
+    margin-top: 36px;
+    padding: 36px 32px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    max-width: 64ch;
+  }
+
+  .empty-state p {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+  .empty-hint {
+    font-size: 14px !important;
+    color: var(--muted) !important;
+    margin-bottom: 0 !important;
+  }
+
+  .empty-hint code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    padding: 1px 6px;
+    border-radius: 5px;
   }
 
   .filter-bar {
@@ -115,12 +157,6 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     font-family: var(--mono);
     font-size: 12.5px;
     cursor: pointer;
-    transition: all 0.14s ease;
-  }
-
-  .filter-pill:hover {
-    color: var(--ink);
-    border-color: var(--rule-strong);
   }
 
   .filter-pill.is-active {
@@ -145,7 +181,6 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     border: 1px solid var(--rule);
     border-left: 4px solid var(--accent, var(--feat));
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
   }
 
   .proj-aside {
@@ -165,7 +200,6 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 4px;
   }
 
   .proj-body h2 {
@@ -174,8 +208,6 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     font-weight: 500;
     color: var(--ink);
     margin: 0 0 6px;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
   }
 
   .proj-sub {
@@ -190,7 +222,6 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     line-height: 1.66;
     color: var(--ink-soft);
     margin: 0 0 16px;
-    max-width: 68ch;
   }
 
   .proj-metrics {
@@ -198,11 +229,6 @@ const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)
     padding-left: 1.25em;
     font-size: 14px;
     color: var(--muted);
-    line-height: 1.6;
-  }
-
-  .proj-metrics li {
-    margin-bottom: 4px;
   }
 
   .proj-links {

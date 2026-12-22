@@ -1,9 +1,7 @@
 import type { APIRoute } from 'astro';
-import yaml from 'js-yaml';
-import researchTreeRaw from '../data/research_tree.yaml?raw';
 import { PROJECTS } from '../data/projects';
+import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
 import { getAllArticles } from '../lib/content';
-import type { ResearchTreeData } from '../components/ResearchTree.astro';
 
 function stripMarkdown(md: string | undefined): string {
   if (!md) return '';
@@ -19,16 +17,23 @@ function stripMarkdown(md: string | undefined): string {
 
 export const GET: APIRoute = async () => {
   const articles = await getAllArticles();
-  const tree = yaml.load(researchTreeRaw) as ResearchTreeData;
 
   const docs = [
     ...articles.map((a) => ({
       title: a.title,
       description: a.description,
       href: a.href,
-      kind: a.stageLabel,
+      kind: a.category,
       tags: a.tags,
       content: stripMarkdown(a.entry.body),
+    })),
+    ...RESEARCH_HIGHLIGHTS.map((h) => ({
+      title: h.title,
+      description: h.tldr,
+      href: h.href,
+      kind: `Highlight · ${h.venue}`,
+      tags: h.categories.map((c) => c.label),
+      content: `${h.tldr} ${h.abstract ?? ''}`,
     })),
     ...PROJECTS.map((p) => ({
       title: p.title,
@@ -36,18 +41,16 @@ export const GET: APIRoute = async () => {
       href: p.links[0]?.href ?? '/projects/',
       kind: `Project · ${p.category}`,
       tags: p.tags,
-      content: p.metrics.join(' '),
+      content: (p.metrics ?? []).join(' '),
     })),
-    ...tree.branches.flatMap((b) =>
-      b.topics.map((t) => ({
-        title: t.id ? `${t.id}: ${t.title}` : t.title,
-        description: t.q ?? `${b.label} research topic`,
-        href: t.url ?? '/research/#research-map',
-        kind: `Research Map · ${b.label}`,
-        tags: [b.slug, t.p ?? 'topic'],
-        content: `${b.label} ${t.title} ${t.q ?? ''}`,
-      }))
-    ),
+    {
+      title: 'About — Tsung-Yu (Evan) Chen',
+      description: 'Biography, experience, education, honors, and contact links.',
+      href: '/about/',
+      kind: 'Page',
+      tags: ['about', 'biography', 'experience'],
+      content: 'Tsung-Yu Evan Chen Vatic Labs VICI National Tsing Hua University WorldQuant Global Alphathon',
+    },
   ];
 
   return new Response(JSON.stringify(docs), {

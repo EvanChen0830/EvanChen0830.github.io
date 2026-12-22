@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ResearchHighlights from '../components/ResearchHighlights.astro';
-import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
+import { EXPERIENCE, SITE } from '../data/site';
+import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
 ---
 
 <BaseLayout
   title="About"
-  description="Biography, career timeline, research philosophy, and contact information for Tsung-Yu (Evan) Chen, Quantitative Researcher."
+  description="Biography, career timeline, and contact information for Tsung-Yu (Evan) Chen, Quantitative Researcher."
 >
   <div class="container">
     <div class="about-shell">
@@ -17,8 +18,8 @@ import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
         </span>
         <h1 class="display-title page-title">{SITE.fullName}</h1>
         <p class="page-lede">
-          Quantitative Researcher working across High-Frequency (HFT) and Mid-Frequency (MFT)
-          statistical arbitrage, cross-sectional predictive geometry, and deep generative modeling.
+          Quantitative Researcher working on statistical arbitrage, deep generative modeling, and
+          autonomous trading systems.
         </p>
       </header>
 
@@ -27,15 +28,12 @@ import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
           <section class="about-block prose">
             <h2>Background</h2>
             <p>
-              I'm <strong>Tsung-Yu (Evan) Chen</strong>, a Quantitative Researcher experienced in
-              both High-Frequency Trading (HFT) and Mid-Frequency Trading (MFT) statistical arbitrage,
-              deep generative modeling, and autonomous trading systems.
+              I'm <strong>{SITE.fullName}</strong>, a Quantitative Researcher experienced in
+              statistical arbitrage, deep generative modeling, and systematic trading systems.
             </p>
             <p>
-              I maintain this site as a permanent, open record of the mathematical methodology and
-              engineering discipline behind my work. Most write-ups here are end-to-end implementation
-              guides: formal derivations, worked tensor shapes, exact matrix mechanics, reproducible
-              specifications, and the rationale behind architectural choices.
+              I maintain this site as an open notebook for my research write-ups, technical notes,
+              and selected projects.
             </p>
           </section>
 
@@ -63,23 +61,6 @@ import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
                 ))
               }
             </ol>
-          </section>
-
-          <section class="about-block">
-            <h2 class="sub-title">Research Ethos</h2>
-            <div class="ethos-list">
-              {
-                RESEARCH_PRINCIPLES.map((p) => (
-                  <div class="ethos-item">
-                    <span class="ethos-idx">{p.index}</span>
-                    <div>
-                      <h3>{p.title}</h3>
-                      <p>{p.body}</p>
-                    </div>
-                  </div>
-                ))
-              }
-            </div>
           </section>
         </div>
 
@@ -109,35 +90,28 @@ import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
               </li>
             </ul>
           </div>
-
-          <div class="aside-card">
-            <div class="aside-label">Research Interests</div>
-            <ul class="interest-list">
-              <li>Cross-sectional predictive geometry &amp; operator SVD</li>
-              <li>Permutation-calibrated multiple testing &amp; submodular selection</li>
-              <li>Conditional diffusion &amp; probabilistic return distributions</li>
-              <li>Factor subspace stability, linear surrogates &amp; alpha attribution</li>
-              <li>Multi-horizon HFT / MFT statistical arbitrage systems</li>
-            </ul>
-          </div>
         </aside>
       </div>
 
-      <div class="about-highlights">
-        <ResearchHighlights
-          title="Research Highlights"
-          moreHref="/notes/"
-          moreLabel="All guides & notes →"
-          showFilters={true}
-        />
-      </div>
+      {
+        RESEARCH_HIGHLIGHTS.length > 0 && (
+          <div class="about-highlights">
+            <ResearchHighlights
+              title="Research Highlights"
+              moreHref="/notes/"
+              moreLabel="All notes →"
+              showFilters={true}
+            />
+          </div>
+        )
+      }
     </div>
   </div>
 </BaseLayout>
 
 <style>
   .about-highlights {
-    padding-top: 24px;
+    padding-top: 32px;
     border-top: 1px solid var(--rule);
   }
 
@@ -250,49 +224,6 @@ import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
     line-height: 1.58;
   }
 
-  .timeline-bullets li {
-    margin-bottom: 4px;
-  }
-
-  .ethos-list {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .ethos-item {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 12px;
-    padding: 16px 18px;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-  }
-
-  .ethos-idx {
-    font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--feat);
-    padding-top: 2px;
-  }
-
-  .ethos-item h3 {
-    font-family: var(--serif);
-    font-size: 18px;
-    font-weight: 500;
-    color: var(--ink);
-    margin: 0 0 4px;
-  }
-
-  .ethos-item p {
-    font-size: 14.5px;
-    color: var(--muted);
-    margin: 0;
-    line-height: 1.58;
-  }
-
   .about-aside {
     display: flex;
     flex-direction: column;
@@ -350,18 +281,6 @@ import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
 
   .connect-list a:hover {
     color: var(--feat);
-  }
-
-  .interest-list {
-    margin: 0;
-    padding-left: 1.2em;
-    font-size: 14px;
-    line-height: 1.58;
-    color: var(--ink-soft);
-  }
-
-  .interest-list li {
-    margin-bottom: 6px;
   }
 
   @media (max-width: 900px) {

@@ -1,12 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Pipeline from '../components/Pipeline.astro';
 import ResearchHighlights from '../components/ResearchHighlights.astro';
 import { EXPERIENCE, SITE } from '../data/site';
-import { getAllArticles } from '../lib/content';
+import { RESEARCH_HIGHLIGHTS } from '../data/highlights';
+import { PROJECTS } from '../data/projects';
+import { formatDate, getAllArticles } from '../lib/content';
 
 const articles = await getAllArticles();
-const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
+const featuredProjects = PROJECTS.filter((p) => p.featured);
+const latestArticles = articles.slice(0, 6);
 ---
 
 <BaseLayout description={SITE.description}>
@@ -16,22 +18,21 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
       <div class="hero-copy">
         <span class="eyebrow">
           <span class="eyebrow-dot" />
-          {SITE.role} · HFT &amp; MFT Statistical Arbitrage
+          {SITE.role}
         </span>
         <h1 class="display-title hero-title">{SITE.fullName}</h1>
         <p class="hero-lead">
-          I research and build quantitative trading systems across high- and mid-frequency horizons —
-          combining <strong>cross-sectional predictive geometry</strong>, <strong>null-calibrated signal selection</strong>,
-          and <strong>deep generative diffusion models</strong> for multi-asset return distributions.
+          Hi, I'm <strong>{SITE.fullName}</strong> — a Quantitative Researcher working on
+          statistical arbitrage, deep generative modeling, and systematic trading systems.
         </p>
         <p class="hero-sub">
-          This site is my portfolio and open research notebook: formal derivations, worked matrix
-          mechanics, architecture blueprints, and a 55-topic quantitative research agenda.
+          This site is my personal portfolio and open research notebook. New research highlights,
+          projects, and technical write-ups are in progress.
         </p>
 
         <div class="hero-actions">
-          <a href="#research-highlights" class="btn btn-primary">Research Highlights ↓</a>
-          <a href="/research/" class="btn">Research Hub &amp; Map</a>
+          <a href="/notes/" class="btn btn-primary">Notes &amp; Writing →</a>
+          <a href="/projects/" class="btn">Projects</a>
           <a href="/about/" class="btn">About &amp; Experience</a>
         </div>
 
@@ -42,7 +43,7 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
           <span>·</span>
           <a href={`mailto:${SITE.email}`}>Email</a>
           <span>·</span>
-          <a href="/diffusion-intro-summary.pdf">Diffusion Slides (PDF)</a>
+          <a href="/rss.xml">RSS</a>
         </div>
       </div>
 
@@ -50,47 +51,103 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
         <div class="hero-card-label">At a glance</div>
         <dl class="glance-list">
           <div>
-            <dt>Focus</dt>
-            <dd>Stat-Arb, Cross-Sectional Geometry, Conditional Diffusion, Factor &amp; Alpha Attribution</dd>
+            <dt>Role</dt>
+            <dd>Quantitative Researcher</dd>
           </div>
           <div>
-            <dt>Background</dt>
-            <dd>Quantitative Researcher at <strong>Vatic Labs</strong> &amp; <strong>VICI</strong> · M.S., NTHU</dd>
+            <dt>Experience</dt>
+            <dd><strong>Vatic Labs</strong> &amp; <strong>VICI</strong></dd>
+          </div>
+          <div>
+            <dt>Education</dt>
+            <dd>M.S., National Tsing Hua University (NTHU)</dd>
           </div>
           <div>
             <dt>Recognition</dt>
-            <dd>WorldQuant Global Alphathon 2022 — Top 29 / 1,022 teams globally (90+ alphas)</dd>
-          </div>
-          <div>
-            <dt>Open Notebook</dt>
-            <dd>{articles.length} long-form guides · ~{Math.round(totalWords / 1000)}k words · 55 research topics</dd>
+            <dd>WorldQuant Global Alphathon 2022 — Top 29 / 1,022 teams globally</dd>
           </div>
         </dl>
       </aside>
     </section>
 
-    <!-- Research Highlights (nturll.xyz/about publication-highlight layout) -->
-    <div class="home-section">
-      <ResearchHighlights
-        title="Research Highlights"
-        moreHref="/notes/"
-        moreLabel={`All ${articles.length} guides & notes →`}
-        showFilters={true}
-      />
-    </div>
+    <!-- Research Highlights (auto-hidden while src/data/highlights.ts is empty) -->
+    {
+      RESEARCH_HIGHLIGHTS.length > 0 && (
+        <div class="home-section">
+          <ResearchHighlights
+            title="Research Highlights"
+            moreHref="/notes/"
+            moreLabel="All notes →"
+            showFilters={true}
+          />
+        </div>
+      )
+    }
 
-    <!-- Research Pipeline -->
-    <section class="home-section">
-      <div class="section-header">
-        <h2>The Quantitative Research Pipeline</h2>
-        <a href="/research/" class="section-link">Methodology &amp; 55-topic map →</a>
-      </div>
-      <p class="section-intro">
-        Every guide in this notebook belongs to one stage of a single disciplined pipeline — where
-        discovery and evaluation never share data, and every claim is graded against a procedure-matched null.
-      </p>
-      <Pipeline />
-    </section>
+    <!-- Featured Projects (auto-hidden while src/data/projects.ts is empty) -->
+    {
+      featuredProjects.length > 0 && (
+        <section class="home-section">
+          <div class="section-header">
+            <h2>Selected Projects</h2>
+            <a href="/projects/" class="section-link">All projects ({PROJECTS.length}) →</a>
+          </div>
+          <div class="project-grid">
+            {featuredProjects.map((project) => (
+              <article class={`project-card accent-${project.accent}`}>
+                <div class="project-top">
+                  <span class="badge">
+                    <span class="eyebrow-dot" />
+                    {project.category}
+                  </span>
+                  <span class="project-year">{project.year}</span>
+                </div>
+                <h3>{project.title}</h3>
+                <p class="project-subtitle">{project.subtitle}</p>
+                <p class="project-summary">{project.summary}</p>
+                <div class="project-links">
+                  {project.links.map((link) => (
+                    <a href={link.href} class="project-link">
+                      {link.label} →
+                    </a>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Latest Notes (auto-hidden while src/content/notes/ is empty) -->
+    {
+      latestArticles.length > 0 && (
+        <section class="home-section">
+          <div class="section-header">
+            <h2>Latest Notes</h2>
+            <a href="/notes/" class="section-link">All {articles.length} notes →</a>
+          </div>
+          <div class="note-list">
+            {latestArticles.map((article) => (
+              <a href={article.href} class={`note-row accent-${article.accent}`}>
+                <div class="note-row-meta">
+                  <span class="badge">
+                    <span class="eyebrow-dot" />
+                    {article.category}
+                  </span>
+                  <time datetime={article.date.toISOString()}>{formatDate(article.date)}</time>
+                  <span>{article.readingTime} min</span>
+                </div>
+                <div class="note-row-body">
+                  <h3>{article.title}</h3>
+                  <p>{article.description}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
 
     <!-- Experience Snapshot -->
     <section class="home-section">
@@ -225,14 +282,123 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
   }
 
   .home-section {
-    padding-top: 56px;
+    padding-top: 52px;
   }
 
-  .section-intro {
-    font-size: 16px;
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent, var(--feat));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .project-year {
+    font-family: var(--mono);
+    font-size: 12px;
     color: var(--muted);
-    margin: -10px 0 18px;
-    max-width: 68ch;
+  }
+
+  .project-card h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+
+  .project-subtitle {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--accent, var(--feat));
+    margin: 0 0 12px;
+  }
+
+  .project-summary {
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--muted);
+    margin: 0 0 18px;
+    flex: 1;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .project-link {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .note-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .note-row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 12px 28px;
+    padding: 20px 14px;
+    margin: 0 -14px;
+    border-bottom: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .note-row:hover {
+    background: var(--surface);
+  }
+
+  .note-row-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .note-row-body h3 {
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+
+  .note-row-body p {
+    font-size: 14.5px;
+    line-height: 1.58;
+    color: var(--muted);
+    margin: 0;
   }
 
   .exp-grid {
@@ -289,7 +455,12 @@ const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
       gap: 28px;
     }
 
+    .project-grid,
     .exp-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .note-row {
       grid-template-columns: 1fr;
     }
   }

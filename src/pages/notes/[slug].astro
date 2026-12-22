@@ -1,14 +1,13 @@
 ---
 import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { getAllArticles, getAllMlArticles, type NormalizedArticle } from '../../lib/content';
+import { getAllArticles, type NormalizedArticle } from '../../lib/content';
 
 export async function getStaticPaths() {
-  const mlArticles = await getAllMlArticles();
-  const allArticles = await getAllArticles();
-  return mlArticles.map((article) => ({
+  const articles = await getAllArticles();
+  return articles.map((article) => ({
     params: { slug: article.slug },
-    props: { article, allArticles },
+    props: { article, allArticles: articles },
   }));
 }
 
