@@ -1,0 +1,547 @@
+---
+import yaml from 'js-yaml';
+import researchTreeRaw from '../data/research_tree.yaml?raw';
+
+export interface ResearchTopic {
+  id?: string;
+  p?: 'P0' | 'P1' | 'P2';
+  title: string;
+  q?: string;
+  url?: string;
+  children?: ResearchTopic[];
+}
+
+export interface ResearchBranch {
+  slug: string;
+  label: string;
+  color: 'feat' | 'label' | 'ticker' | 'time' | 'guide';
+  topics: ResearchTopic[];
+}
+
+export interface ResearchTreeData {
+  root: string;
+  branches: ResearchBranch[];
+}
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const tree = yaml.load(researchTreeRaw) as ResearchTreeData;
+
+const totalTopics = tree.branches.reduce((sum, b) => sum + b.topics.length, 0);
+const publishedTopics = tree.branches.reduce(
+  (sum, b) => sum + b.topics.filter((t) => Boolean(t.url)).length,
+  0
+);
+const plannedTopics = totalTopics - publishedTopics;
+---
+
+<section class="rtree" id="research-map" data-rtree>
+  <div class="rtree-header">
+    <div class="rtree-stats">
+      <span class="rtree-stat"><strong>{tree.branches.length}</strong> layers</span>
+      <span class="rtree-stat-sep">·</span>
+      <span class="rtree-stat"><strong>{publishedTopics}</strong> published links</span>
+      <span class="rtree-stat-sep">·</span>
+      <span class="rtree-stat"><strong>{plannedTopics}</strong> open questions</span>
+    </div>
+
+    <div class="rtree-controls">
+      <div class="rtree-filters" role="group" aria-label="Filter research topics">
+        <button type="button" class="rtree-filter is-active" data-rtree-filter="all">All ({totalTopics})</button>
+        <button type="button" class="rtree-filter" data-rtree-filter="published">Published ({publishedTopics})</button>
+        <button type="button" class="rtree-filter" data-rtree-filter="planned">Planned ({plannedTopics})</button>
+      </div>
+      <button type="button" class="rtree-toggle" data-rtree-toggle>
+        {compact ? 'Expand all' : 'Collapse all'}
+      </button>
+    </div>
+  </div>
+
+  <div class="rtree-legend">
+    <span><i class="rtree-dot is-pub" aria-hidden="true"></i> Published note / anchor</span>
+    <span><i class="rtree-dot" aria-hidden="true"></i> Planned research question</span>
+    <span><span class="rtree-p rtree-p0">P0</span> Foundation</span>
+    <span><span class="rtree-p rtree-p1">P1</span> Core</span>
+    <span><span class="rtree-p rtree-p2">P2</span> Extended</span>
+  </div>
+
+  <div class="rtree-body">
+    <div class="rtree-root-node">{tree.root}</div>
+    <ul class="rtree-branches">
+      {
+        tree.branches.map((branch) => {
+          const pubCount = branch.topics.filter((t) => Boolean(t.url)).length;
+          const openByDefault = compact ? pubCount > 0 : true;
+          return (
+            <li class={`rtree-branch accent-${branch.color}`} data-rtree-branch>
+              <details open={openByDefault}>
+                <summary>
+                  <span class="rtree-node">{branch.label}</span>
+                  <span class="rtree-count">
+                    {pubCount > 0 ? `${pubCount} linked · ` : ''}
+                    {branch.topics.length} topics
+                  </span>
+                </summary>
+                <ul class="rtree-leaves">
+                  {branch.topics.map((topic) => {
+                    const isPub = Boolean(topic.url);
+                    return (
+                      <li
+                        class:list={['rtree-leaf', { 'is-pub': isPub }]}
+                        data-rtree-leaf
+                        data-status={isPub ? 'published' : 'planned'}
+                      >
+                        {isPub ? (
+                          <a href={topic.url} class="rtree-item">
+                            <span class="rtree-dot is-pub" aria-hidden="true" />
+                            <span class="rtree-text">
+                              <span class="rtree-title">
+                                {topic.id && <span class="rtree-id">{topic.id}</span>}
+                                {topic.title}
+                                {topic.p && <span class={`rtree-p rtree-${topic.p.toLowerCase()}`}>{topic.p}</span>}
+                                <span class="rtree-badge">Read →</span>
+                              </span>
+                              {topic.q && <span class="rtree-q">{topic.q}</span>}
+                            </span>
+                          </a>
+                        ) : (
+                          <div class="rtree-item">
+                            <span class="rtree-dot" aria-hidden="true" />
+                            <span class="rtree-text">
+                              <span class="rtree-title">
+                                {topic.id && <span class="rtree-id">{topic.id}</span>}
+                                {topic.title}
+                                {topic.p && <span class={`rtree-p rtree-${topic.p.toLowerCase()}`}>{topic.p}</span>}
+                              </span>
+                              {topic.q && <span class="rtree-q">{topic.q}</span>}
+                            </span>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rtree {
+    --line: var(--rule-strong);
+    --y: 20px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 24px 26px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rtree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rtree-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+    padding-bottom: 16px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .rtree-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .rtree-stats strong {
+    color: var(--ink);
+  }
+
+  .rtree-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rtree-filters {
+    display: inline-flex;
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .rtree-filter {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .rtree-filter:hover {
+    color: var(--ink);
+  }
+
+  .rtree-filter.is-active {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rtree-toggle {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .rtree-toggle:hover {
+    color: var(--ink);
+    border-color: var(--rule-strong);
+  }
+
+  .rtree-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .rtree-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rtree-root-node {
+    display: inline-block;
+    padding: 7px 15px;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .rtree-branches {
+    margin-left: 18px;
+    padding-top: 8px;
+  }
+
+  .rtree-branches > li,
+  .rtree-leaves > li {
+    position: relative;
+    padding-left: 26px;
+  }
+
+  .rtree-branches > li::before,
+  .rtree-leaves > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px solid var(--line);
+  }
+
+  .rtree-branches > li:last-child::before,
+  .rtree-leaves > li:last-child::before {
+    bottom: auto;
+    height: var(--y);
+  }
+
+  .rtree-branches > li::after,
+  .rtree-leaves > li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: var(--y);
+    width: 19px;
+    border-top: 1.5px solid var(--line);
+  }
+
+  .rtree-leaves {
+    margin-left: 16px;
+    padding: 4px 0 10px;
+  }
+
+  .rtree-leaves > li {
+    --line: color-mix(in srgb, var(--accent, var(--feat)) 42%, var(--rule));
+  }
+
+  .rtree summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 5px 0;
+    cursor: pointer;
+  }
+
+  .rtree summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rtree-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--accent, var(--feat));
+    background: color-mix(in srgb, var(--accent, var(--feat)) 10%, var(--surface));
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 14.5px;
+    transition: background-color 0.14s ease;
+  }
+
+  .rtree-node::before {
+    content: '+';
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent, var(--feat));
+    width: 0.8em;
+    text-align: center;
+  }
+
+  .rtree details[open] > summary .rtree-node::before {
+    content: '−';
+  }
+
+  .rtree summary:hover .rtree-node {
+    background: color-mix(in srgb, var(--accent, var(--feat)) 18%, var(--surface));
+  }
+
+  .rtree-count {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .rtree-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 7px 10px;
+    margin: 2px 0;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.14s ease;
+  }
+
+  a.rtree-item:hover {
+    background: var(--surface-subtle);
+  }
+
+  a.rtree-item:hover .rtree-title {
+    color: var(--accent, var(--feat));
+  }
+
+  .rtree-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    border: 2px solid var(--accent, var(--muted));
+    display: inline-block;
+  }
+
+  .rtree-dot.is-pub {
+    background: var(--accent, var(--ink));
+  }
+
+  .rtree-legend .rtree-dot {
+    margin-top: 0;
+    --accent: var(--ink);
+  }
+
+  .rtree-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .rtree-title {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .is-pub > .rtree-item .rtree-title {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .rtree-id {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .rtree-q {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .rtree-p {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+  }
+
+  .rtree-p0 {
+    border-color: var(--guide);
+    color: var(--guide);
+  }
+
+  .rtree-p1 {
+    border-color: var(--rule-strong);
+  }
+
+  .rtree-p2 {
+    border-style: dashed;
+  }
+
+  .rtree-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--accent, var(--feat));
+    color: var(--surface);
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .rtree {
+      padding: 18px 14px;
+    }
+
+    .rtree-branches,
+    .rtree-leaves {
+      margin-left: 8px;
+    }
+
+    .rtree-branches > li,
+    .rtree-leaves > li {
+      padding-left: 18px;
+    }
+
+    .rtree-branches > li::after,
+    .rtree-leaves > li::after {
+      width: 13px;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rtree]').forEach((root) => {
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rtree-filter]'));
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-rtree-toggle]');
+    const branches = Array.from(root.querySelectorAll<HTMLElement>('[data-rtree-branch]'));
+    const leaves = Array.from(root.querySelectorAll<HTMLElement>('[data-rtree-leaf]'));
+
+    const syncToggleLabel = () => {
+      if (!toggleBtn) return;
+      const visibleDetails = branches
+        .filter((b) => !b.hidden)
+        .map((b) => b.querySelector('details'))
+        .filter((d): d is HTMLDetailsElement => Boolean(d));
+      const allOpen = visibleDetails.length > 0 && visibleDetails.every((d) => d.open);
+      toggleBtn.textContent = allOpen ? 'Collapse all' : 'Expand all';
+    };
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.rtreeFilter || 'all';
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+        leaves.forEach((leaf) => {
+          const status = leaf.dataset.status;
+          leaf.hidden = mode !== 'all' && status !== mode;
+        });
+
+        branches.forEach((branch) => {
+          const anyVisible = Array.from(branch.querySelectorAll<HTMLElement>('[data-rtree-leaf]')).some(
+            (l) => !l.hidden
+          );
+          branch.hidden = !anyVisible;
+          const details = branch.querySelector('details');
+          if (details && anyVisible && mode === 'published') {
+            details.open = true;
+          }
+        });
+
+        syncToggleLabel();
+      });
+    });
+
+    toggleBtn?.addEventListener('click', () => {
+      const visibleDetails = branches
+        .filter((b) => !b.hidden)
+        .map((b) => b.querySelector('details'))
+        .filter((d): d is HTMLDetailsElement => Boolean(d));
+      const allOpen = visibleDetails.every((d) => d.open);
+      visibleDetails.forEach((d) => {
+        d.open = !allOpen;
+      });
+      syncToggleLabel();
+    });
+
+    branches.forEach((b) => {
+      b.querySelector('details')?.addEventListener('toggle', syncToggleLabel);
+    });
+  });
+</script>

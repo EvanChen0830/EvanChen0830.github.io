@@ -1,0 +1,173 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getAllMlArticles } from '../../lib/content';
+
+const mlArticles = await getAllMlArticles();
+
+const themes = [
+  {
+    title: 'Deep Generative Models & Diffusion',
+    body: 'Continuous and discrete diffusion models, score-based generative modeling, classifier-free & auto-guidance, noise scheduling, fast ODE/SDE samplers, and likelihood evaluation.',
+  },
+  {
+    title: 'Sequence Modeling & Transformers',
+    body: 'Attention mechanisms, tokenization design for structured and multi-dimensional panel data, cross-attention gating, and architectural scaling.',
+  },
+  {
+    title: 'Probabilistic Inference & Calibration',
+    body: 'Evaluating full predictive distributions p(Y | X) beyond point estimates: CRPS, energy scores, binned log-likelihoods, proxy-distribution tests, and quantile calibration.',
+  },
+  {
+    title: 'Representation Geometry',
+    body: 'Latent space disentanglement, orthogonal mechanism projections, invariance under affine transforms, and out-of-distribution robustness.',
+  },
+];
+---
+
+<BaseLayout
+  title="Machine Learning"
+  description="Research notes on deep generative models, diffusion architectures, representation learning, and probabilistic machine learning."
+  accent="time"
+>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/notes/">Notes</a>
+      <span>/</span>
+      <span>Machine Learning</span>
+    </nav>
+
+    <header class="page-head">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" />
+        Probabilistic &amp; Generative ML
+      </span>
+      <h1 class="display-title page-title">Machine Learning</h1>
+      <p class="page-lede">
+        Notes, implementation guides, and experiments in modern machine learning — focusing on
+        generative modeling, probabilistic deep learning, and architectural design principles.
+      </p>
+    </header>
+
+    <section class="ml-section">
+      <div class="section-header">
+        <h2>Research Themes</h2>
+        <a href="/quant/model/diffusion-statarb-implementation-guide/" class="section-link">
+          Flagship Diffusion Guide →
+        </a>
+      </div>
+      <div class="theme-grid">
+        {
+          themes.map((t) => (
+            <div class="theme-card">
+              <h3>{t.title}</h3>
+              <p>{t.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="ml-section">
+      <div class="section-header">
+        <h2>Published Notes</h2>
+      </div>
+      {
+        mlArticles.length > 0 ? (
+          <div class="ml-list">
+            {mlArticles.map((art) => (
+              <a href={art.href} class="ml-card">
+                <time datetime={art.date.toISOString()}>{formatDate(art.date)}</time>
+                <h3>{art.title}</h3>
+                <p>{art.description}</p>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-card">
+            <p>
+              Standalone general ML notes are forthcoming. In the meantime, see the flagship
+              generative modeling guide under the Quant pipeline:
+            </p>
+            <a href="/quant/model/diffusion-statarb-implementation-guide/" class="btn btn-primary">
+              Diffusion Models for Statistical Arbitrage →
+            </a>
+          </div>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+    max-width: 70ch;
+  }
+
+  .page-title {
+    font-size: clamp(34px, 4.8vw, 46px);
+    margin: 12px 0 14px;
+  }
+
+  .page-lede {
+    font-size: 17.5px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .ml-section {
+    padding-top: 44px;
+  }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .theme-card {
+    padding: 22px 24px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--time);
+    border-radius: var(--radius-md);
+  }
+
+  .theme-card h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+
+  .theme-card p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .empty-card {
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+  }
+
+  .empty-card p {
+    font-size: 15.5px;
+    color: var(--muted);
+    margin: 0 0 18px;
+    max-width: 62ch;
+  }
+
+  @media (max-width: 720px) {
+    .theme-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

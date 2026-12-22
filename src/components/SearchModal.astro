@@ -1,0 +1,314 @@
+---
+// Client-side command-palette search modal (⌘K / Ctrl+K) backed by /search-index.json
+---
+
+<dialog id="search-modal" class="search-modal" aria-label="Search site">
+  <div class="search-dialog-shell">
+    <div class="search-input-row">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        id="search-modal-input"
+        type="search"
+        placeholder="Search guides, equations, research topics, projects…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" id="search-modal-close" class="search-esc">ESC</button>
+    </div>
+
+    <div id="search-modal-results" class="search-results" role="listbox">
+      <p class="search-hint">Type to search across all guides, research map topics, and projects.</p>
+    </div>
+
+    <div class="search-footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <a href="/search/">Full search page →</a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .search-modal {
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(76vh, 620px);
+    padding: 0;
+    margin-top: 10vh;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .search-modal::backdrop {
+    background: rgba(12, 14, 18, 0.56);
+    backdrop-filter: blur(4px);
+  }
+
+  .search-dialog-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: min(76vh, 620px);
+  }
+
+  .search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+  }
+
+  .search-input-row input {
+    flex: 1;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+  }
+
+  .search-esc {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--rule);
+    background: var(--surface-subtle);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .search-results {
+    overflow-y: auto;
+    padding: 10px;
+    flex: 1;
+  }
+
+  .search-hint {
+    margin: 24px 12px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .search-results :global(.sr-item) {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid transparent;
+  }
+
+  .search-results :global(.sr-item:hover),
+  .search-results :global(.sr-item.is-selected) {
+    background: var(--surface-subtle);
+    border-color: var(--rule);
+  }
+
+  .search-results :global(.sr-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 3px;
+  }
+
+  .search-results :global(.sr-title) {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .search-results :global(.sr-kind) {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 1px 8px;
+    white-space: nowrap;
+  }
+
+  .search-results :global(.sr-desc) {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .search-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--rule);
+    background: var(--surface-subtle);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .search-footer kbd {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-right: 3px;
+  }
+
+  .search-footer a {
+    color: var(--feat);
+    text-decoration: none;
+  }
+</style>
+
+<script>
+  interface SearchDoc {
+    title: string;
+    description: string;
+    href: string;
+    kind: string;
+    tags: string[];
+    content: string;
+  }
+
+  const modal = document.getElementById('search-modal') as HTMLDialogElement | null;
+  const openBtn = document.getElementById('open-search-btn');
+  const closeBtn = document.getElementById('search-modal-close');
+  const input = document.getElementById('search-modal-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('search-modal-results');
+
+  let indexPromise: Promise<SearchDoc[]> | null = null;
+  let activeIdx = -1;
+
+  function loadIndex(): Promise<SearchDoc[]> {
+    if (!indexPromise) {
+      indexPromise = fetch('/search-index.json')
+        .then((r) => r.json())
+        .catch(() => []);
+    }
+    return indexPromise;
+  }
+
+  function escapeHtml(s: string): string {
+    return s
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function openSearch() {
+    if (!modal) return;
+    loadIndex();
+    modal.showModal();
+    input?.focus();
+    input?.select();
+    renderResults(input?.value ?? '');
+  }
+
+  async function renderResults(rawQuery: string) {
+    if (!resultsEl) return;
+    const docs = await loadIndex();
+    const q = rawQuery.trim().toLowerCase();
+    const tokens = q.split(/\s+/).filter(Boolean);
+
+    const matches = tokens.length === 0
+      ? docs.slice(0, 8)
+      : docs
+          .map((doc) => {
+            const title = doc.title.toLowerCase();
+            const desc = doc.description.toLowerCase();
+            const tags = doc.tags.join(' ').toLowerCase();
+            const content = doc.content.toLowerCase();
+            let score = 0;
+            for (const t of tokens) {
+              if (title.includes(t)) score += 10;
+              else if (tags.includes(t)) score += 6;
+              else if (desc.includes(t)) score += 4;
+              else if (content.includes(t)) score += 1;
+              else return { doc, score: 0 };
+            }
+            return { doc, score };
+          })
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 12)
+          .map((x) => x.doc);
+
+    activeIdx = matches.length > 0 ? 0 : -1;
+
+    if (matches.length === 0) {
+      resultsEl.innerHTML = `<p class="search-hint">No matches for "${escapeHtml(rawQuery)}".</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = matches
+      .map(
+        (doc, idx) => `
+          <a class="sr-item${idx === 0 ? ' is-selected' : ''}" href="${escapeHtml(doc.href)}" role="option">
+            <div class="sr-top">
+              <span class="sr-title">${escapeHtml(doc.title)}</span>
+              <span class="sr-kind">${escapeHtml(doc.kind)}</span>
+            </div>
+            <div class="sr-desc">${escapeHtml(doc.description)}</div>
+          </a>
+        `
+      )
+      .join('');
+  }
+
+  function moveSelection(delta: number) {
+    if (!resultsEl) return;
+    const items = Array.from(resultsEl.querySelectorAll<HTMLAnchorElement>('.sr-item'));
+    if (items.length === 0) return;
+    activeIdx = (activeIdx + delta + items.length) % items.length;
+    items.forEach((el, i) => el.classList.toggle('is-selected', i === activeIdx));
+    items[activeIdx]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  openBtn?.addEventListener('click', openSearch);
+  closeBtn?.addEventListener('click', () => modal?.close());
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) modal.close();
+  });
+
+  input?.addEventListener('input', () => renderResults(input.value));
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      moveSelection(1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      moveSelection(-1);
+    } else if (e.key === 'Enter' && resultsEl) {
+      const selected = resultsEl.querySelector<HTMLAnchorElement>('.sr-item.is-selected');
+      if (selected) {
+        e.preventDefault();
+        window.location.href = selected.href;
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal?.open) modal.close();
+      else openSearch();
+    }
+  });
+</script>

@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search across all guides, research map topics, and projects on Evan Chen's site.">
+  <div class="container">
+    <div class="search-page">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" />
+        Full-Site Index
+      </span>
+      <h1 class="display-title search-title">Search</h1>
+      <p class="search-lede">
+        Search guides, mathematical concepts, tags, projects, and all 55 Research Map questions.
+        Tip: press <kbd>⌘K</kbd> from anywhere on the site.
+      </p>
+
+      <input
+        id="page-search-input"
+        type="search"
+        class="page-search-input"
+        placeholder="e.g. diffusion, whitening, PCA rotation, submodular, crowding…"
+        autocomplete="off"
+        autofocus
+      />
+
+      <div id="page-search-count" class="search-count"></div>
+      <div id="page-search-results" class="page-search-results"></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .search-page {
+    max-width: 78ch;
+  }
+
+  .search-title {
+    font-size: clamp(34px, 4.8vw, 46px);
+    margin: 12px 0 12px;
+  }
+
+  .search-lede {
+    font-size: 16.5px;
+    color: var(--muted);
+    margin: 0 0 24px;
+  }
+
+  .search-lede kbd {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .page-search-input {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 16.5px;
+    font-family: var(--sans);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+  }
+
+  .search-count {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .page-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page-search-results :global(.ps-card) {
+    display: block;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.14s ease;
+  }
+
+  .page-search-results :global(.ps-card:hover) {
+    border-color: var(--feat);
+  }
+
+  .page-search-results :global(.ps-top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .page-search-results :global(.ps-title) {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .page-search-results :global(.ps-kind) {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+
+  .page-search-results :global(.ps-desc) {
+    font-size: 14.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+</style>
+
+<script>
+  interface SearchDoc {
+    title: string;
+    description: string;
+    href: string;
+    kind: string;
+    tags: string[];
+    content: string;
+  }
+
+  const input = document.getElementById('page-search-input') as HTMLInputElement | null;
+  const countEl = document.getElementById('page-search-count');
+  const resultsEl = document.getElementById('page-search-results');
+
+  let docs: SearchDoc[] = [];
+
+  function escapeHtml(s: string): string {
+    return s
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function run(query: string) {
+    if (!resultsEl || !countEl) return;
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = tokens.length === 0
+      ? docs.slice(0, 15)
+      : docs
+          .map((doc) => {
+            const title = doc.title.toLowerCase();
+            const desc = doc.description.toLowerCase();
+            const tags = doc.tags.join(' ').toLowerCase();
+            const content = doc.content.toLowerCase();
+            let score = 0;
+            for (const t of tokens) {
+              if (title.includes(t)) score += 10;
+              else if (tags.includes(t)) score += 6;
+              else if (desc.includes(t)) score += 4;
+              else if (content.includes(t)) score += 1;
+              else return { doc, score: 0 };
+            }
+            return { doc, score };
+          })
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 30)
+          .map((x) => x.doc);
+
+    countEl.textContent = tokens.length === 0
+      ? `Showing ${hits.length} of ${docs.length} indexed items`
+      : `${hits.length} matching ${hits.length === 1 ? 'result' : 'results'}`;
+
+    if (hits.length === 0) {
+      resultsEl.innerHTML = `<p style="color:var(--muted)">No results found.</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = hits
+      .map(
+        (doc) => `
+          <a class="ps-card" href="${escapeHtml(doc.href)}">
+            <div class="ps-top">
+              <span class="ps-title">${escapeHtml(doc.title)}</span>
+              <span class="ps-kind">${escapeHtml(doc.kind)}</span>
+            </div>
+            <div class="ps-desc">${escapeHtml(doc.description)}</div>
+          </a>
+        `
+      )
+      .join('');
+  }
+
+  fetch('/search-index.json')
+    .then((r) => r.json())
+    .then((data: SearchDoc[]) => {
+      docs = data;
+      const initial = new URLSearchParams(window.location.search).get('q') || '';
+      if (input && initial) input.value = initial;
+      run(initial);
+    });
+
+  input?.addEventListener('input', () => run(input.value));
+</script>

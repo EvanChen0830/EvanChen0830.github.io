@@ -1,0 +1,48 @@
+---
+interface Props {
+  src: string;
+  alt?: string;
+}
+
+const { src, alt } = Astro.props;
+
+const rawSvgs = import.meta.glob('../assets/diagrams/**/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+const lookupKey = `../assets/diagrams/${src}`;
+const svgContent = rawSvgs[lookupKey];
+
+if (!svgContent) {
+  throw new Error(`SvgFig: diagram "${src}" not found at "${lookupKey}".`);
+}
+---
+
+<figure class="fig">
+  <div class="fig-toolbar">
+    <button
+      type="button"
+      class="fig-zoom-btn"
+      data-fig-label={alt || src}
+      aria-label={`Expand diagram ${alt || src}`}
+    >
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polyline points="15 3 21 3 21 9" />
+        <polyline points="9 21 3 21 3 15" />
+        <line x1="21" y1="3" x2="14" y2="10" />
+        <line x1="3" y1="21" x2="10" y2="14" />
+      </svg>
+      Expand
+    </button>
+  </div>
+  <div class="fig-scroll" role="img" aria-label={alt || src} set:html={svgContent} />
+  {
+    Astro.slots.has('default') && (
+      <figcaption>
+        <slot />
+      </figcaption>
+    )
+  }
+</figure>

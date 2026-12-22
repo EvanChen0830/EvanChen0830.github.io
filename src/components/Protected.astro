@@ -1,0 +1,177 @@
+---
+// Client-side AES-256-GCM + PBKDF2 password-protected Markdown + KaTeX block.
+// Generate ciphertext via: npm run protect -- "password" /path/to/secret.md
+interface Props {
+  salt: string;
+  iv: string;
+  iterations?: number;
+  data: string;
+  label?: string;
+}
+
+const {
+  salt,
+  iv,
+  iterations = 250000,
+  data,
+  label = 'This section is password-protected.',
+} = Astro.props;
+---
+
+<div
+  class="protected-block"
+  data-salt={salt}
+  data-iv={iv}
+  data-iterations={String(iterations)}
+  data-payload={data}
+>
+  <form class="protected-form">
+    <span class="protected-note">{label}</span>
+    <input
+      type="password"
+      class="protected-input"
+      placeholder="Enter password"
+      autocomplete="off"
+      aria-label="Password to unlock section"
+    />
+    <button type="submit" class="protected-submit">Unlock</button>
+    <span class="protected-error" role="alert">Incorrect password.</span>
+  </form>
+  <div class="protected-content"></div>
+</div>
+
+<style>
+  .protected-block {
+    margin: 26px 0;
+  }
+
+  .protected-form {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .protected-note {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .protected-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 9px 12px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14.5px;
+  }
+
+  .protected-submit {
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .protected-submit:hover {
+    background: var(--feat);
+    border-color: var(--feat);
+    color: #ffffff;
+  }
+
+  .protected-error {
+    flex-basis: 100%;
+    color: var(--guide);
+    font-size: 13.5px;
+    display: none;
+  }
+
+  .protected-content {
+    display: none;
+  }
+</style>
+
+<script>
+  import { marked } from 'marked';
+  import katex from 'katex';
+
+  function b64ToBytes(b64: string): Uint8Array {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function deriveKey(password: string, salt: Uint8Array, iterations: number) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(password),
+      'PBKDF2',
+      false,
+      ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt as BufferSource, iterations, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+  }
+
+  function renderMathInHtml(html: string): string {
+    const blockReplaced = html.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) =>
+      katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false, strict: false })
+    );
+    return blockReplaced.replace(/(?<!\$)\$(?!\$)([^$\n]+?)\$/g, (_, tex) =>
+      katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false, strict: false })
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>('.protected-block').forEach((block) => {
+    const form = block.querySelector<HTMLFormElement>('.protected-form');
+    const input = block.querySelector<HTMLInputElement>('.protected-input');
+    const errorEl = block.querySelector<HTMLElement>('.protected-error');
+    const contentEl = block.querySelector<HTMLElement>('.protected-content');
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!input || !errorEl || !contentEl) return;
+      errorEl.style.display = 'none';
+
+      try {
+        const salt = b64ToBytes(block.dataset.salt ?? '');
+        const iv = b64ToBytes(block.dataset.iv ?? '');
+        const payload = b64ToBytes(block.dataset.payload ?? '');
+        const iterations = parseInt(block.dataset.iterations ?? '250000', 10);
+        const key = await deriveKey(input.value, salt, iterations);
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: iv as BufferSource },
+          key,
+          payload as BufferSource
+        );
+        const markdown = new TextDecoder().decode(plainBuf);
+        const rawHtml = await marked.parse(markdown);
+        contentEl.innerHTML = renderMathInHtml(rawHtml);
+        contentEl.style.display = 'block';
+        form.style.display = 'none';
+      } catch {
+        errorEl.style.display = 'inline';
+      }
+    });
+  });
+</script>

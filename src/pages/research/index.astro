@@ -1,0 +1,341 @@
+---
+import katex from 'katex';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Pipeline from '../../components/Pipeline.astro';
+import SvgFig from '../../components/SvgFig.astro';
+import ResearchTree from '../../components/ResearchTree.astro';
+import { PIPELINE_STAGES } from '../../data/pipeline';
+import { RESEARCH_PRINCIPLES } from '../../data/site';
+import { getAllQuantArticles } from '../../lib/content';
+
+const quantArticles = await getAllQuantArticles();
+
+const tex = (expr: string, displayMode = true) =>
+  katex.renderToString(expr, { displayMode, throwOnError: false, strict: false });
+
+const eqLift = tex(
+  String.raw`\Phi_{\mathsf D} = Z, \qquad \Phi_{\mathsf V} = \operatorname{svec}\!\left(ZZ^\top - I\right), \qquad \Phi_{\mathsf T} = \|Z\|_2\, Z.`
+);
+const eqCov = tex(
+  String.raw`C = X^{\top} W \Phi \in \mathbb{R}^{P \times d_\Phi}, \qquad Q = Q^{\mathsf D} + Q^{\mathsf V} + Q^{\mathsf T}, \qquad Q^{\mathsf B} = \|c^{\mathsf B}\|_2^2 \ \ (\mathsf B \in \{\mathsf D, \mathsf V, \mathsf T\}).`
+);
+---
+
+<BaseLayout
+  title="Research"
+  description="Quantitative research methodology, standing statistical principles, the five-stage pipeline, orthogonal D/V/T predictive geometry, and the 55-topic MFT Research Map."
+>
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" />
+        Research Methodology &amp; Agenda
+      </span>
+      <h1 class="display-title page-title">Separate What Was Learned from What Gets to Grade It</h1>
+      <p class="page-lede">
+        Most of what is wrong with a trading signal is invisible in its headline statistic. A respectable
+        IC can be carried by three large-cap names; a backtest can look clean because the same window
+        that chose the features also graded them. This research program enforces one unified geometric
+        and null-calibrated standard from raw universe eligibility through generative return modeling.
+      </p>
+    </header>
+
+    <!-- Standing Principles -->
+    <section class="res-section">
+      <div class="section-header">
+        <h2>Standing Principles</h2>
+      </div>
+      <div class="principles-grid">
+        {
+          RESEARCH_PRINCIPLES.map((p) => (
+            <div class="principle-card">
+              <span class="principle-num">{p.index}</span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Five-stage pipeline -->
+    <section class="res-section">
+      <div class="section-header">
+        <h2>The Five-Stage Pipeline</h2>
+        <a href="/notes/" class="section-link">Browse all guides →</a>
+      </div>
+      <Pipeline />
+      <div class="stage-grid">
+        {
+          PIPELINE_STAGES.map((stage) => {
+            const stageArticles = quantArticles.filter((a) => a.stage === stage.slug);
+            return (
+              <div class={`stage-card accent-${stage.color}`}>
+                <div class="stage-card-head">
+                  <span class="stage-order">Stage 0{stage.order}</span>
+                  <a href={`/quant/${stage.slug}/`} class="stage-open">
+                    Overview →
+                  </a>
+                </div>
+                <h3>
+                  <a href={`/quant/${stage.slug}/`}>{stage.label}</a>
+                </h3>
+                <p class="stage-desc">{stage.description}</p>
+                <p class="stage-q">“{stage.question}”</p>
+                {stageArticles.length > 0 && (
+                  <ul class="stage-articles">
+                    {stageArticles.map((art) => (
+                      <li>
+                        <a href={art.href}>{art.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <!-- Core geometric picture -->
+    <section class="res-section prose-block">
+      <div class="section-header">
+        <h2>One Geometric Picture: Direction, Activity, Tail</h2>
+      </div>
+      <div class="prose">
+        <p>
+          A large fraction of this methodology reduces to one geometric idea reused at both the
+          feature layer and the alpha layer: <strong>any cross-sectional predictive relationship
+          decomposes additively into three orthogonal mechanisms</strong>.
+        </p>
+        <p>
+          Take a future return <span set:html={tex('Y', false)} /> at a given horizon, stripped of its
+          market-wide component by within-date demeaning, and whitened against its shrinkage covariance
+          to obtain <span set:html={tex('Z', false)} />. Lift <span set:html={tex('Z', false)} /> into
+          three economically distinct blocks:
+        </p>
+        <div set:html={eqLift} />
+        <ul>
+          <li>
+            <strong>Direction</strong> (<span set:html={tex('\\Phi_{\\mathsf D}', false)} />) — the
+            whitened return itself: asks whether a signal predicts <em>who outperforms</em>.
+          </li>
+          <li>
+            <strong>Activity</strong> (<span set:html={tex('\\Phi_{\\mathsf V}', false)} />) — the
+            outer-product residual: asks whether a signal predicts <em>dispersion and co-movement
+            structure</em>, independent of which side wins.
+          </li>
+          <li>
+            <strong>Tail</strong> (<span set:html={tex('\\Phi_{\\mathsf T}', false)} />) — direction
+            scaled by its own magnitude: asks whether predictive power is conditional on <em>large moves</em>.
+          </li>
+        </ul>
+
+        <SvgFig src="feature-eval/fig-mechanism-blocks.svg" alt="Cross-sectional mechanism decomposition">
+          <strong>Figure 1.</strong> The cross-sectional mechanism decomposition. Raw predictive signal
+          separates additively into Direction (<span set:html={tex('\\mathsf D', false)} />), Activity
+          (<span set:html={tex('\\mathsf V', false)} />), and Tail (<span set:html={tex('\\mathsf T', false)} />)
+          channels via sequential Gram–Schmidt orthogonalization.
+        </SvgFig>
+
+        <p>
+          After orthogonalizing the three blocks against each other, a feature's (or an alpha's) entire
+          predictive relationship with the target is a single cross-covariance operator whose energy
+          splits cleanly without leakage:
+        </p>
+        <div set:html={eqCov} />
+        <p>
+          When we move to <a href="/quant/model/diffusion-statarb-implementation-guide/">conditional
+          diffusion modeling</a>, instead of estimating a single scalar point summary, the model learns
+          the full joint conditional distribution <span set:html={tex('p(Y \\mid X)', false)} />. The
+          first moment <em>is</em> Direction, the spread and co-movement structure <em>is</em> Activity,
+          and the tail mass <em>is</em> Tail — three diagnostics unified into one generative object.
+        </p>
+      </div>
+    </section>
+
+    <!-- Full interactive Research Map -->
+    <section class="res-section">
+      <div class="section-header">
+        <h2>MFT Research Map</h2>
+      </div>
+      <p class="section-intro">
+        The full 10-layer research agenda, top-down from Mandate &amp; Horizon to Alpha Crowding.
+        Filled nodes link directly to published guides or specific derivations; hollow nodes mark
+        open research topics in dependency order (P0 → P2).
+      </p>
+      <ResearchTree />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--rule);
+    max-width: 78ch;
+  }
+
+  .page-title {
+    font-size: clamp(34px, 4.8vw, 48px);
+    margin: 12px 0 16px;
+  }
+
+  .page-lede {
+    font-size: 17.5px;
+    line-height: 1.66;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .res-section {
+    padding-top: 52px;
+  }
+
+  .section-intro {
+    font-size: 15.5px;
+    color: var(--muted);
+    margin: -10px 0 22px;
+    max-width: 72ch;
+  }
+
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .principle-card {
+    padding: 22px 24px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+  }
+
+  .principle-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--feat);
+    font-weight: 600;
+  }
+
+  .principle-card h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 6px 0 8px;
+    line-height: 1.28;
+  }
+
+  .principle-card p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .stage-card {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 24px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent, var(--feat));
+    border-radius: var(--radius-md);
+  }
+
+  .stage-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .stage-order {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent, var(--feat));
+    font-weight: 600;
+  }
+
+  .stage-open {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .stage-open:hover {
+    color: var(--accent, var(--feat));
+  }
+
+  .stage-card h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0 0 8px;
+  }
+
+  .stage-card h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .stage-card h3 a:hover {
+    color: var(--accent, var(--feat));
+  }
+
+  .stage-desc {
+    font-size: 14.5px;
+    line-height: 1.58;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+
+  .stage-q {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+    line-height: 1.5;
+  }
+
+  .stage-articles {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stage-articles a {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .stage-articles a:hover {
+    color: var(--accent, var(--feat));
+    text-decoration: underline;
+  }
+
+  @media (max-width: 760px) {
+    .principles-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+import { SITE } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-left">
+      <p class="footer-brand">{SITE.fullName}</p>
+      <p class="footer-note">
+        Open research notebook on quantitative methodology, cross-sectional geometry, and generative modeling.
+      </p>
+    </div>
+
+    <div class="footer-links">
+      <a href="/research/">Research</a>
+      <a href="/notes/">Notes</a>
+      <a href="/projects/">Projects</a>
+      <a href="/about/">About</a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href={`mailto:${SITE.email}`}>Email</a>
+      <a href="/rss.xml">RSS</a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {year} {SITE.fullName}</span>
+    <span>Built with Astro · Typeset in Newsreader, Inter &amp; JetBrains Mono</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--surface-subtle) 55%, var(--bg));
+    padding: 40px 0 32px;
+    margin-top: auto;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .footer-brand {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+
+  .footer-note {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+    max-width: 46ch;
+    line-height: 1.55;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    font-size: 14px;
+  }
+
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .footer-links a:hover {
+    color: var(--ink);
+  }
+
+  .footer-sep {
+    color: var(--rule-strong);
+  }
+
+  .footer-bottom {
+    padding-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>

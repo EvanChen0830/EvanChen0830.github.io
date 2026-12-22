@@ -1,0 +1,362 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EXPERIENCE, RESEARCH_PRINCIPLES, SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="About"
+  description="Biography, career timeline, research philosophy, and contact information for Tsung-Yu (Evan) Chen, Quantitative Researcher."
+>
+  <div class="container">
+    <div class="about-shell">
+      <header class="page-head">
+        <span class="eyebrow">
+          <span class="eyebrow-dot" />
+          Biography &amp; Background
+        </span>
+        <h1 class="display-title page-title">{SITE.fullName}</h1>
+        <p class="page-lede">
+          Quantitative Researcher working across High-Frequency (HFT) and Mid-Frequency (MFT)
+          statistical arbitrage, cross-sectional predictive geometry, and deep generative modeling.
+        </p>
+      </header>
+
+      <div class="about-grid">
+        <div class="about-main">
+          <section class="about-block prose">
+            <h2>Background</h2>
+            <p>
+              I'm <strong>Tsung-Yu (Evan) Chen</strong>, a Quantitative Researcher experienced in
+              both High-Frequency Trading (HFT) and Mid-Frequency Trading (MFT) statistical arbitrage,
+              deep generative modeling, and autonomous trading systems.
+            </p>
+            <p>
+              I maintain this site as a permanent, open record of the mathematical methodology and
+              engineering discipline behind my work. Most write-ups here are end-to-end implementation
+              guides: formal derivations, worked tensor shapes, exact matrix mechanics, reproducible
+              specifications, and the rationale behind architectural choices.
+            </p>
+          </section>
+
+          <section class="about-block">
+            <h2 class="sub-title">Experience, Education &amp; Honors</h2>
+            <ol class="timeline">
+              {
+                EXPERIENCE.map((item) => (
+                  <li class="timeline-item">
+                    <div class="timeline-dot" aria-hidden="true" />
+                    <div class="timeline-head">
+                      <h3>{item.org}</h3>
+                      <span class="timeline-period">{item.period}</span>
+                    </div>
+                    <div class="timeline-role">{item.role}</div>
+                    <p class="timeline-summary">{item.summary}</p>
+                    {item.highlights && (
+                      <ul class="timeline-bullets">
+                        {item.highlights.map((h) => (
+                          <li>{h}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))
+              }
+            </ol>
+          </section>
+
+          <section class="about-block">
+            <h2 class="sub-title">Research Ethos</h2>
+            <div class="ethos-list">
+              {
+                RESEARCH_PRINCIPLES.map((p) => (
+                  <div class="ethos-item">
+                    <span class="ethos-idx">{p.index}</span>
+                    <div>
+                      <h3>{p.title}</h3>
+                      <p>{p.body}</p>
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+          </section>
+        </div>
+
+        <aside class="about-aside">
+          <div class="aside-card">
+            <div class="aside-label">Connect</div>
+            <ul class="connect-list">
+              <li>
+                <span>Email</span>
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              </li>
+              <li>
+                <span>GitHub</span>
+                <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+                  github.com/EvanChen0830 ↗
+                </a>
+              </li>
+              <li>
+                <span>LinkedIn</span>
+                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+                  tsung-yu-chen ↗
+                </a>
+              </li>
+              <li>
+                <span>Feed</span>
+                <a href="/rss.xml">RSS 2.0 ↗</a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="aside-card">
+            <div class="aside-label">Research Interests</div>
+            <ul class="interest-list">
+              <li>Cross-sectional predictive geometry &amp; operator SVD</li>
+              <li>Permutation-calibrated multiple testing &amp; submodular selection</li>
+              <li>Conditional diffusion &amp; probabilistic return distributions</li>
+              <li>Factor subspace stability, linear surrogates &amp; alpha attribution</li>
+              <li>Multi-horizon HFT / MFT statistical arbitrage systems</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--rule);
+    max-width: 72ch;
+  }
+
+  .page-title {
+    font-size: clamp(34px, 4.8vw, 48px);
+    margin: 12px 0 14px;
+  }
+
+  .page-lede {
+    font-size: 17.5px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 52px;
+    padding-top: 38px;
+    align-items: start;
+  }
+
+  .about-block {
+    margin-bottom: 48px;
+  }
+
+  .sub-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    letter-spacing: -0.02em;
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 22px;
+    border-left: 1.5px solid var(--rule-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -28px;
+    top: 7px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--feat);
+  }
+
+  .timeline-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .timeline-head h3 {
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .timeline-period {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .timeline-role {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--feat);
+    margin: 3px 0 8px;
+  }
+
+  .timeline-summary {
+    font-size: 15px;
+    line-height: 1.62;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .timeline-bullets {
+    margin: 10px 0 0;
+    padding-left: 1.25em;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.58;
+  }
+
+  .timeline-bullets li {
+    margin-bottom: 4px;
+  }
+
+  .ethos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .ethos-item {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+  }
+
+  .ethos-idx {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--feat);
+    padding-top: 2px;
+  }
+
+  .ethos-item h3 {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+
+  .ethos-item p {
+    font-size: 14.5px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.58;
+  }
+
+  .about-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+
+  .aside-card {
+    padding: 20px 22px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+  }
+
+  .aside-label {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .connect-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .connect-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .connect-list span {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .connect-list a {
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    word-break: break-all;
+  }
+
+  .connect-list a:hover {
+    color: var(--feat);
+  }
+
+  .interest-list {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: 14px;
+    line-height: 1.58;
+    color: var(--ink-soft);
+  }
+
+  .interest-list li {
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 900px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .about-aside {
+      position: static;
+    }
+  }
+</style>

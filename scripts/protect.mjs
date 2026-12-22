@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Encrypts a markdown file so it can be embedded behind a client-side
-// password gate via the {{< protected >}} shortcode.
+// password gate via the <Protected /> MDX component.
 //
 // The password is never written anywhere — only the salt, IV, and
 // ciphertext are printed. Those are safe to commit: without the password,
@@ -10,8 +10,8 @@
 // Usage:
 //   node scripts/protect.mjs "my strong password" path/to/secret.md
 //
-// Paste the printed shortcode into a content file in place of the
-// plaintext you want hidden, then delete the plaintext scratch file.
+// Paste the printed MDX tag into a .mdx file (along with the import):
+//   import Protected from '../../../components/Protected.astro';
 
 import { randomBytes, pbkdf2Sync, createCipheriv } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -40,10 +40,13 @@ const ciphertext = Buffer.concat([
 const authTag = cipher.getAuthTag();
 const payload = Buffer.concat([ciphertext, authTag]);
 
-const shortcode =
-  `{{< protected salt="${salt.toString("base64")}" ` +
-  `iv="${iv.toString("base64")}" ` +
-  `iterations="${ITERATIONS}" ` +
-  `data="${payload.toString("base64")}" >}}`;
+const snippet = [
+  `<Protected`,
+  `  salt="${salt.toString("base64")}"`,
+  `  iv="${iv.toString("base64")}"`,
+  `  iterations={${ITERATIONS}}`,
+  `  data="${payload.toString("base64")}"`,
+  `/>`,
+].join("\n");
 
-console.log(shortcode);
+console.log(snippet);

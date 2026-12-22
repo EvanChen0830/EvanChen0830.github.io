@@ -1,0 +1,116 @@
+---
+import { PIPELINE_STAGES } from '../data/pipeline';
+
+interface Props {
+  highlight?: string;
+}
+
+const { highlight = '' } = Astro.props;
+const highlighted = new Set(
+  highlight
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+);
+---
+
+<nav class="pipeline-strip" aria-label="Quantitative research pipeline">
+  <ol class="pipeline-list">
+    {
+      PIPELINE_STAGES.map((stage, idx) => {
+        const isHi = highlighted.has(stage.slug);
+        return (
+          <li class="pipeline-step">
+            <a
+              href={`/quant/${stage.slug}/`}
+              class:list={[
+                'pipeline-node',
+                `accent-${stage.color}`,
+                { 'is-highlighted': isHi },
+              ]}
+              aria-current={isHi ? 'step' : undefined}
+              title={stage.tagline}
+            >
+              <span class="pipeline-num">0{stage.order}</span>
+              <span class="pipeline-name">{stage.label}</span>
+            </a>
+            {idx < PIPELINE_STAGES.length - 1 && (
+              <span class="pipeline-arrow" aria-hidden="true">→</span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>
+
+<style>
+  .pipeline-strip {
+    margin: 24px 0 28px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+  }
+
+  .pipeline-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 6px;
+  }
+
+  .pipeline-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .pipeline-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .pipeline-node:hover {
+    border-color: var(--accent, var(--feat));
+    color: var(--ink);
+  }
+
+  .pipeline-node.is-highlighted {
+    border-color: var(--accent, var(--feat));
+    background: color-mix(in srgb, var(--accent, var(--feat)) 14%, var(--surface));
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, var(--feat)) 30%, transparent);
+  }
+
+  .pipeline-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent, var(--muted));
+    font-weight: 600;
+  }
+
+  .pipeline-arrow {
+    color: var(--rule-strong);
+    font-family: var(--mono);
+    font-size: 13px;
+    user-select: none;
+  }
+</style>

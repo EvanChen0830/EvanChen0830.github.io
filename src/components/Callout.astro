@@ -1,0 +1,11 @@
+---
+interface Props {
+  type?: 'rule' | 'feat' | 'note';
+}
+
+const { type = 'rule' } = Astro.props;
+---
+
+<aside class:list={['callout', type !== 'rule' && type]}>
+  <slot />
+</aside>

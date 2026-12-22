@@ -1,0 +1,400 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PIPELINE_STAGES } from '../../data/pipeline';
+import { formatDate, getAllArticles } from '../../lib/content';
+
+const articles = await getAllArticles();
+const allTags = Array.from(new Set(articles.flatMap((a) => a.tags))).sort();
+---
+
+<BaseLayout
+  title="Notes"
+  description="All quantitative research guides, formal derivations, and machine learning notes by Evan Chen."
+>
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" />
+        Open Notebook · {articles.length} Guides
+      </span>
+      <h1 class="display-title page-title">Notes &amp; Guides</h1>
+      <p class="page-lede">
+        Long-form implementation guides and mathematical monographs across the quantitative pipeline
+        and probabilistic machine learning.
+      </p>
+
+      <div class="filter-bar" role="group" aria-label="Filter notes by stage">
+        <button type="button" class="filter-pill is-active" data-stage-filter="all">
+          All ({articles.length})
+        </button>
+        {
+          PIPELINE_STAGES.map((stage) => {
+            const count = articles.filter((a) => a.stage === stage.slug).length;
+            return (
+              <button type="button" class="filter-pill" data-stage-filter={stage.slug}>
+                {stage.label} ({count})
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <div class="active-tag-banner" id="active-tag-banner" hidden>
+        <span>Filtered by tag: <strong id="active-tag-name"></strong></span>
+        <button type="button" id="clear-tag-btn" class="clear-tag-btn">Clear ×</button>
+      </div>
+    </header>
+
+    <div class="notes-layout">
+      <div class="notes-list" id="notes-list">
+        {
+          articles.map((article) => (
+            <article
+              class={`note-card accent-${article.accent}`}
+              data-stage={article.stage ?? 'ml'}
+              data-tags={article.tags.join(',')}
+            >
+              <div class="note-card-top">
+                <a href={article.stage ? `/quant/${article.stage}/` : '/notes/'} class="badge">
+                  <span class="eyebrow-dot" />
+                  {article.stageLabel}
+                </a>
+                <div class="note-card-meta">
+                  <time datetime={article.date.toISOString()}>{formatDate(article.date, 'long')}</time>
+                  <span>·</span>
+                  <span>{article.readingTime} min read</span>
+                  <span>·</span>
+                  <span>{article.wordCount.toLocaleString('en-US')} words</span>
+                </div>
+              </div>
+
+              <h2>
+                <a href={article.href}>{article.title}</a>
+              </h2>
+              <p class="note-card-desc">{article.description}</p>
+
+              <div class="note-card-bottom">
+                <div class="note-card-tags">
+                  {article.tags.map((t) => (
+                    <button type="button" class="tag-pill tag-btn" data-tag-pick={t}>
+                      #{t}
+                    </button>
+                  ))}
+                </div>
+                <a href={article.href} class="note-read-link">
+                  Read guide →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <aside class="notes-sidebar">
+        <div class="sidebar-box">
+          <div class="sidebar-label">Topics &amp; Tags</div>
+          <div class="sidebar-tags">
+            {
+              allTags.map((tag) => (
+                <button type="button" class="tag-pill tag-btn" data-tag-pick={tag}>
+                  #{tag}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="sidebar-box">
+          <div class="sidebar-label">Subscribe</div>
+          <p class="sidebar-note">
+            Follow new quantitative derivations and implementation guides via RSS.
+          </p>
+          <a href="/rss.xml" class="btn">RSS Feed ↗</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .page-title {
+    font-size: clamp(34px, 4.8vw, 48px);
+    margin: 12px 0 14px;
+  }
+
+  .page-lede {
+    font-size: 17.5px;
+    color: var(--muted);
+    max-width: 66ch;
+    margin: 0 0 24px;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink);
+    border-color: var(--rule-strong);
+  }
+
+  .filter-pill.is-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .active-tag-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+
+  .active-tag-banner[hidden] {
+    display: none;
+  }
+
+  .clear-tag-btn {
+    border: 0;
+    background: transparent;
+    color: var(--guide);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+
+  .notes-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 44px;
+    padding-top: 34px;
+    align-items: start;
+  }
+
+  .notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .note-card {
+    padding: 24px 26px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent, var(--feat));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .note-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .note-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .note-card h2 {
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 500;
+    margin: 0 0 10px;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+  }
+
+  .note-card h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .note-card h2 a:hover {
+    color: var(--accent, var(--feat));
+  }
+
+  .note-card-desc {
+    font-size: 15px;
+    line-height: 1.62;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+
+  .note-card-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .note-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-btn {
+    cursor: pointer;
+  }
+
+  .note-read-link {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--accent, var(--feat));
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .note-read-link:hover {
+    text-decoration: underline;
+  }
+
+  .notes-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+
+  .sidebar-box {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+  }
+
+  .sidebar-label {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .sidebar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sidebar-note {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    line-height: 1.52;
+  }
+
+  @media (max-width: 900px) {
+    .notes-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .notes-sidebar {
+      position: static;
+    }
+  }
+</style>
+
+<script>
+  const stageBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stage-filter]'));
+  const tagBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-pick]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#notes-list .note-card'));
+  const tagBanner = document.getElementById('active-tag-banner');
+  const tagNameEl = document.getElementById('active-tag-name');
+  const clearTagBtn = document.getElementById('clear-tag-btn');
+
+  let activeStage = 'all';
+  let activeTag = new URLSearchParams(window.location.search).get('tag') || '';
+
+  function applyFilters() {
+    stageBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.stageFilter === activeStage));
+
+    if (tagBanner && tagNameEl) {
+      if (activeTag) {
+        tagBanner.hidden = false;
+        tagNameEl.textContent = `#${activeTag}`;
+      } else {
+        tagBanner.hidden = true;
+      }
+    }
+
+    cards.forEach((card) => {
+      const stageOk = activeStage === 'all' || card.dataset.stage === activeStage;
+      const tags = (card.dataset.tags || '').split(',');
+      const tagOk = !activeTag || tags.includes(activeTag);
+      card.hidden = !(stageOk && tagOk);
+    });
+  }
+
+  stageBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeStage = btn.dataset.stageFilter || 'all';
+      applyFilters();
+    });
+  });
+
+  tagBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const picked = btn.dataset.tagPick || '';
+      activeTag = activeTag === picked ? '' : picked;
+      const url = new URL(window.location.href);
+      if (activeTag) url.searchParams.set('tag', activeTag);
+      else url.searchParams.delete('tag');
+      window.history.replaceState({}, '', url);
+      applyFilters();
+    });
+  });
+
+  clearTagBtn?.addEventListener('click', () => {
+    activeTag = '';
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tag');
+    window.history.replaceState({}, '', url);
+    applyFilters();
+  });
+
+  applyFilters();
+</script>

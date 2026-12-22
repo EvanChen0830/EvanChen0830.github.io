@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found" description="The requested page could not be found.">
+  <div class="container">
+    <div class="not-found">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" />
+        Error 404
+      </span>
+      <h1 class="display-title nf-title">Page not found</h1>
+      <p class="nf-desc">
+        The note or section you requested does not exist at this path. Try browsing the Research
+        Hub or pressing <kbd>⌘K</kbd> to search.
+      </p>
+      <div class="nf-actions">
+        <a href="/" class="btn btn-primary">Back to Home</a>
+        <a href="/research/" class="btn">Research Hub</a>
+        <a href="/notes/" class="btn">All Notes</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 56ch;
+    padding: 48px 0;
+  }
+
+  .nf-title {
+    font-size: clamp(34px, 5vw, 48px);
+    margin: 12px 0 16px;
+  }
+
+  .nf-desc {
+    font-size: 16.5px;
+    color: var(--muted);
+    margin: 0 0 26px;
+  }
+
+  .nf-desc kbd {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

@@ -1,0 +1,219 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  mode?: 'rail' | 'mobile';
+}
+
+const { headings, mode = 'rail' } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  tocHeadings.length > 0 && mode === 'mobile' && (
+    <details class="toc-mobile">
+      <summary>On this page ({tocHeadings.length} sections)</summary>
+      <nav aria-label="Table of contents">
+        <ul>
+          {tocHeadings.map((h) => (
+            <li class={`d-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
+}
+
+{
+  tocHeadings.length > 0 && mode === 'rail' && (
+    <aside class="toc-rail" aria-label="Table of contents">
+      <div class="toc-sticky">
+        <div class="toc-label">On this page</div>
+        <nav class="toc-nav">
+          <ul>
+            {tocHeadings.map((h) => (
+              <li class={`d-${h.depth}`}>
+                <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <a href="#top" class="toc-top">↑ Back to top</a>
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .toc-mobile {
+    display: none;
+    margin: 0 0 28px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    max-width: var(--reading-max);
+  }
+
+  .toc-mobile summary {
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .toc-mobile ul {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .toc-mobile li.d-3 {
+    padding-left: 14px;
+  }
+
+  .toc-mobile a {
+    font-size: 13.5px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .toc-mobile a:hover {
+    color: var(--ink);
+  }
+
+  .toc-rail {
+    position: sticky;
+    top: calc(var(--header-h) + 28px);
+    max-height: calc(100vh - var(--header-h) - 48px);
+    overflow-y: auto;
+    padding-left: 18px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .toc-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .toc-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toc-nav li.d-3 {
+    padding-left: 12px;
+  }
+
+  .toc-nav a {
+    display: block;
+    font-size: 13px;
+    line-height: 1.42;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 3px 0 3px 8px;
+    margin-left: -19px;
+    border-left: 2px solid transparent;
+    transition: color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .toc-nav li.d-3 a {
+    font-size: 12.5px;
+    margin-left: -31px;
+    padding-left: 20px;
+  }
+
+  .toc-nav a:hover {
+    color: var(--ink);
+  }
+
+  .toc-nav a.is-active {
+    color: var(--ink);
+    font-weight: 600;
+    border-left-color: var(--accent, var(--feat));
+  }
+
+  .toc-top {
+    display: inline-block;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .toc-top:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 1024px) {
+    .toc-rail {
+      display: none;
+    }
+
+    .toc-mobile {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  if (links.length > 0) {
+    const pairs = links
+      .map((link) => {
+        const id = link.dataset.tocLink!;
+        const target = document.getElementById(id);
+        return target ? { link, target } : null;
+      })
+      .filter((x): x is { link: HTMLAnchorElement; target: HTMLElement } => x !== null);
+
+    let activeId = pairs[0]?.target.id ?? '';
+
+    const setActive = (id: string) => {
+      if (!id || id === activeId) return;
+      activeId = id;
+      for (const { link, target } of pairs) {
+        link.classList.toggle('is-active', target.id === id);
+      }
+    };
+
+    if (pairs[0]) pairs[0].link.classList.add('is-active');
+
+    const onScroll = () => {
+      const offset = 120;
+      let current = pairs[0]?.target.id ?? '';
+      for (const { target } of pairs) {
+        if (target.getBoundingClientRect().top <= offset) {
+          current = target.id;
+        } else {
+          break;
+        }
+      }
+      setActive(current);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+</script>

@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getAllArticles, getAllMlArticles, type NormalizedArticle } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const mlArticles = await getAllMlArticles();
+  const allArticles = await getAllArticles();
+  return mlArticles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article, allArticles },
+  }));
+}
+
+interface Props {
+  article: NormalizedArticle;
+  allArticles: NormalizedArticle[];
+}
+
+const { article, allArticles } = Astro.props;
+const { Content, headings } = await render(article.entry);
+const related = allArticles.filter((a) => a.href !== article.href).slice(0, 2);
+---
+
+<ArticleLayout article={article} headings={headings} related={related}>
+  <Content />
+</ArticleLayout>
