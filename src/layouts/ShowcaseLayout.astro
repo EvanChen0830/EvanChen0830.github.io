@@ -79,9 +79,17 @@ const { project } = Astro.props;
     border-top: 0;
   }
 
-  /* the first film comes as early as possible */
-  .showcase > .showcase-head + :global(h2) {
+  .showcase > .showcase-head + :global(*) {
     margin-top: 26px;
-    font-size: clamp(24px, 2.6vw, 32px);
+  }
+
+  .showcase > :global(h3) {
+    font-size: clamp(22px, 2.3vw, 27px);
+    margin: 44px 0 8px;
+  }
+
+  .showcase > :global(ul),
+  .showcase > :global(ol) {
+    max-width: 68ch;
   }
 </style>

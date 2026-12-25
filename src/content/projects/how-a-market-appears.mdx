@@ -1,62 +1,99 @@
 ---
 title: "How a market appears"
-subtitle: "Six strangers, a stream of visitors, and a thing whose worth nobody announces. Each of the six only tries to do a little better, over and over. Four short films show what grows out of that."
-description: "Four short films of a simulated market. Six players start out knowing nothing, and prices, trust and rivalry appear on their own."
-date: 2026-12-24
+subtitle: "Where do the spread, the volatility and the noise come from? A story about strangers, secrets, and a balance that never stands still."
+description: "Where do a market's spread, volatility and noise come from? A story told with a simulated market, and a look at how restless it gets when the conditions change."
+date: 2026-12-25
 status: "Active"
-venue: "Four short films"
+venue: "A story in short films"
 track: "cfr-mfg"
 topics: ["Emergence", "Multi-Agent Learning", "Market Simulation"]
 highlight: true
 page: "showcase"
 image: "/films/practice.webp"
-mediaAlt: "Offers to buy and to sell, scattered at first, separate into two bands with a clean gap between them"
+mediaAlt: "Offers to buy and to sell, scattered at first, separate into bands with a clean gap between them"
 math: false
 ---
 import Film from '../../components/Film.astro';
+import Restless from '../../components/Restless.astro';
 
-## Strangers learn to trade
+Imagine a town square, and in it a thing that nobody has ever sold before. It is worth something, but nobody says how much. There is no price tag and no shop. People wander in. Some want to buy, some want to sell, and a few think they could make a living by always being there for the others.
+
+Come back later, and there is a market. It has a price. Buying costs a little more than selling brings. And the price trembles all day long, sometimes for a reason, often for none.
+
+Nobody made any of this. So where does it come from?
+
+We let it happen in a computer. The players in the films start out knowing nothing. They try things, regret some of them, and try again.
+
+## The gap
+
+Suppose you are one of those who make a living by being there. You offer to buy a little below the price and to sell a little above it, and you hope that visitors come for both.
+
+Most of them come because they need something. But now and then somebody comes because they know something. They buy from you just before the price rises, and sell to you just before it falls. You cannot tell them from the others. So you keep your distance.
 
 <Film
   name="practice"
-  label="Film: six players post random offers, then all step far back, then move closer again until a steady gap remains between buying and selling."
+  label="Film: players post random offers, then all step far back, then move closer again until a steady gap remains between buying and selling."
 />
 
-Time runs from left to right and price runs upwards. Orange blocks are offers to sell, blue blocks are offers to buy, and the dark strip between them is the gap: the distance between the cheapest seller and the keenest buyer.
+The film shows players finding this out. Orange blocks are offers to sell, blue blocks are offers to buy. At first they offer anything, anywhere, and lose money. So they become afraid and step back, much too far. But whoever stands a little closer gets the next visitor, and so they creep in again.
 
-At the start the six post offers at random, and visitors help themselves to the mistakes. Standing too close costs money, so the first thing the six learn is to step back, and at first they step back much too far. But then whoever stands a little closer gets the next visitor, so they move in again. The gap settles where those two pressures meet.
+The gap comes to rest where fear and rivalry pull equally hard. Traders call it the **spread**. It is the price of not knowing who stands in front of you.
 
-## Who tells the market the price?
+## The restless line
+
+Why does the price move at all? Because the world does. Something happens, the thing is suddenly worth more, and somebody finds out before the others. They buy from everyone who still offers the old price. Those who were waiting see their offers vanish, understand that they were too cheap, and move up. Trade by trade, the news walks into the price.
+
+So movement is no flaw. It is how news arrives. The bigger the news, the further the price has to travel, and that is where **volatility** comes from.
+
+<Film
+  name="fear"
+  label="Film: when the news gets bigger, the price swings further, offers thin out and the gap widens; after calm returns, the gap closes only slowly."
+/>
+
+Big news also hurts those who wait, because it catches them at old prices. They offer less and keep a greater distance. That is why a stormy market is also an expensive one. And the fear outlives the storm: nobody announces that it is over.
+
+## The chatter
+
+Look closely, though, and the price also moves when nothing has happened. Somebody needs money for a new roof, and sells. Somebody buys a present. Such trades say nothing about what the thing is worth. But those who wait cannot know that. Any trade might come from somebody who knows, so every trade gets a little credit, and the price flinches. That is **noise**.
+
+Noise does not need fools. Honest doubt is enough.
+
+As long as somebody in the crowd knows the truth, they put the price right again. The next film shows what happens when they leave.
 
 <Film
   name="truth"
   label="Film: the market price follows a hidden true value while informed visitors trade, drifts away when they leave, and snaps back when they return."
 />
 
-The six never see what the thing is worth. They only see offers and trades. Some of the visitors do know, and they trade whenever the price is wrong. That is enough to keep the price close to the truth.
+The market looks as alive as before. People trade, the price goes up and down, and it means nothing.
 
-Take those visitors away and the market looks just as busy, but its price wanders off. When they come back, the price catches up almost at once.
+Up close, a price is mostly chatter. Step back, and the chatter cancels out. What remains is almost entirely news.
 
-## When the world gets dangerous
+## The balance
 
-<Film
-  name="fear"
-  label="Film: when the true value starts to jump further, offers thin out and the gap widens; after calm returns, the gap closes only slowly."
-/>
+An idea holds all of this together. It is an assumption, and everything we do rests on it: **left alone for long enough, a market settles into a balance.** Everybody keeps adjusting, until nobody can do better by changing only their own behaviour. This is what is meant by an equilibrium.
 
-Halfway through, the true worth of the thing starts to jump three times as far. Nobody is told. The six notice that they keep losing, and they protect themselves: fewer offers, further apart.
+What comes to rest are the habits, not the price. Think of a pot kept at a gentle simmer: always moving, and always the same.
 
-When the calm returns, nobody is told that either. The gap opens quickly and closes slowly, because it takes a while to be sure that the danger is over.
-
-## Rivals or friends?
+Change what people want, and the market looks for another balance. In this film, the rivals share their profits for a while.
 
 <Film
   name="friends"
-  label="Film: six rivals keep the gap small; when they share their profits the gap nearly doubles; when the deal ends it closes again."
+  label="Film: rivals keep the gap small; when they share their profits the gap grows wide; when the deal ends it closes again."
 />
 
-Same six, same visitors, one change: for a while they share their profits. With nobody left to beat, nobody stands close, and every visitor pays for it. When the deal ends, each of them moves in front of the others again, and the gap closes.
+## How restless is a market?
 
-## What you are looking at
+If balance does not mean stillness, how much does a market move? That depends on the conditions, and in a computer we can do what nobody can do in a real market: play the same news again and change only the conditions.
 
-These films are recordings of a simulation. The six are small neural networks that learned only by playing, again and again, against one another. The method is called counterfactual regret minimization, and its idea is simple: after every round, do more of what you wish you had done. The visitors follow simple fixed rules. Each film shows a single market, picked because it is easy to follow, and what it shows also holds on average over hundreds of simulated markets. It is a toy world, and no real market data is used.
+We took players who had already found their balance, changed the conditions around them, and watched the price.
+
+<Restless />
+
+The same story could have led to very different prices. Bigger news makes a market swing, but the swings have a reason. Take away those who know, and the swings lose their reason without getting any quieter. Turn rivals into partners, and much of the chatter fades, but every visitor pays for it with a wider gap.
+
+So a restless price is not a sick one, and a calm price is not a healthy one. The better question is what the movement is made of.
+
+## About the films
+
+Everything here is simulated, and no recorded prices are shown. The players are small neural networks that learned by playing against one another, with a method called counterfactual regret minimization: after every round, do more of what you wish you had done. Each film and each line shows a single market, picked because it is typical and easy to follow. The bars are averages over many markets. Real markets may never quite reach their balance, because the world changes before they get there.

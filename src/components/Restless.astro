@@ -1,0 +1,68 @@
+---
+/** One market under different conditions: price and true value, and how much of the movement is noise. */
+import data from '../data/restless.json';
+
+const rows = [
+  { id: 'usual', name: 'An ordinary day', text: 'The price stays close to the truth and trembles around it.' },
+  { id: 'wild', name: 'The news gets bigger', text: 'The price swings much further, and most of that has a reason.' },
+  { id: 'few', name: 'Hardly anybody knows', text: 'The news is no bigger, yet the price moves more, and most of it is chatter.' },
+  { id: 'nobody', name: 'Nobody knows', text: 'The price is as lively as ever. It has nothing to do with the truth.' },
+  { id: 'team', name: 'Rivals become partners', text: 'Less chatter, but the gap is wide, and every visitor pays for the quiet.' },
+] as const;
+---
+
+<figure class="restless">
+  <figcaption>
+    <strong>One market, different conditions</strong>
+    <span class="key">
+      <span><i class="price"></i>market price</span>
+      <span><i class="truth"></i>true value</span>
+      <span><b class="news"></b>movement that follows the news</span>
+      <span><b class="noise"></b>noise</span>
+    </span>
+  </figcaption>
+  {rows.map(({ id, name, text }) => (
+    <div class="row">
+      <div class="words"><strong>{name}</strong><p>{text}</p></div>
+      <div>
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" style={`height:${Math.round(data[id].height * 230)}px`} aria-hidden="true">
+          <polyline class="truth" points={data[id].truth} />
+          <polyline class="price" points={data[id].price} />
+        </svg>
+        <div class="bar" aria-hidden="true">
+          <b class="news" style={`width:${data[id].news}%`}></b><b class="noise" style={`width:${data[id].noise}%`}></b>
+        </div>
+      </div>
+    </div>
+  ))}
+  <p class="note">
+    All rows are drawn to the same scale. A longer bar means a more restless price, seen over a short stretch of time.
+  </p>
+</figure>
+
+<style>
+  .restless { max-width: 1064px; margin: 26px 0 34px; padding: 24px 28px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); font-size: 15.5px; line-height: 1.5; }
+  figcaption > strong { display: block; font-size: 18px; color: var(--ink); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+  .key span { display: flex; align-items: center; gap: 8px; }
+  .key i { width: 20px; height: 3px; border: 0; border-radius: 0; background: var(--ink); }
+  .key i.truth { background: var(--ticker); }
+  .key b { width: 14px; height: 10px; border-radius: 3px; }
+  .row { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: center; padding: 22px 0; border-top: 1px solid var(--rule); }
+  figcaption + .row { margin-top: 18px; }
+  .words strong { color: var(--ink); }
+  .words p { margin: 4px 0 0; }
+  svg { display: block; width: 100%; overflow: visible; }
+  polyline { fill: none; stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  polyline.price { stroke: var(--ink); }
+  polyline.truth { stroke: var(--ticker); stroke-width: 2.25; }
+  .bar { display: flex; gap: 2px; height: 10px; margin-top: 18px; }
+  .bar b { border-radius: 3px; }
+  b.news { background: var(--ticker); }
+  b.noise { background: var(--rule-strong); }
+  .note { margin: 0; padding: 14px 0 6px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+  @media (max-width: 720px) {
+    .restless { padding: 18px 16px 10px; }
+    .row { grid-template-columns: 1fr; gap: 14px; }
+  }
+</style>
