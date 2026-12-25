@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import ShowcaseLayout from '../../layouts/ShowcaseLayout.astro';
 import { getAllProjects, type NormalizedProject } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -24,6 +25,14 @@ const related = allProjects
   .slice(0, 2);
 ---
 
-<ProjectLayout project={project} headings={headings} related={related}>
-  <Content />
-</ProjectLayout>
+{
+  project.entry.data.page === 'showcase' ? (
+    <ShowcaseLayout project={project}>
+      <Content />
+    </ShowcaseLayout>
+  ) : (
+    <ProjectLayout project={project} headings={headings} related={related}>
+      <Content />
+    </ProjectLayout>
+  )
+}

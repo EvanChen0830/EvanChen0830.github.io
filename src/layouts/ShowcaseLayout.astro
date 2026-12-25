@@ -1,0 +1,87 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { formatDate, type NormalizedProject } from '../lib/content';
+
+/** A project page that is mostly large films: one column of text, films as wide as the window. */
+interface Props {
+  project: NormalizedProject;
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout
+  title={project.title}
+  description={project.description}
+  ogType="article"
+  accent={project.accent}
+  image={project.image}
+>
+  <article class="showcase prose">
+    <header class="showcase-head">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/projects/">Projects</a>
+        <span>/</span>
+        <span>{project.trackShortLabel}</span>
+      </nav>
+      <h1 class="display-title">{project.title}</h1>
+      {project.subtitle && <p class="showcase-lede">{project.subtitle}</p>}
+      <p class="showcase-by">
+        {project.authors} · <time datetime={project.date.toISOString()}>{formatDate(project.date, 'long')}</time>
+      </p>
+    </header>
+    <slot />
+  </article>
+</BaseLayout>
+
+<style>
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(20px, 1fr) minmax(0, 1064px) minmax(20px, 1fr);
+    max-width: none;
+    font-size: 18px;
+  }
+
+  .showcase > :global(*) {
+    grid-column: 2;
+  }
+
+  .showcase > :global(p) {
+    max-width: 68ch;
+  }
+
+  .showcase-head h1 {
+    font-size: clamp(42px, 7vw, 84px);
+    margin: 4px 0 16px;
+  }
+
+  .showcase-lede {
+    font-size: clamp(19px, 2vw, 22px);
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+    max-width: 62ch;
+  }
+
+  .showcase-by {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+
+  .showcase > :global(h2) {
+    font-size: clamp(28px, 3.6vw, 42px);
+    margin: 72px 0 6px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* the first film comes as early as possible */
+  .showcase > .showcase-head + :global(h2) {
+    margin-top: 26px;
+    font-size: clamp(24px, 2.6vw, 32px);
+  }
+</style>

@@ -36,6 +36,8 @@ const projects = defineCollection({
         })
       )
       .default([]),
+    /** `showcase`: a page of large films (ShowcaseLayout) instead of the academic project page */
+    page: z.enum(['project', 'showcase']).default('project'),
     math: z.boolean().default(true),
     draft: z.boolean().default(false),
   }),

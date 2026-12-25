@@ -10,6 +10,7 @@ The site separates writing into two distinct collections:
    - Academic Project Page layout (`ProjectLayout.astro`): centered title/authors/venue header, action links (`Paper`, `Code`, `Slides`, `Demo`), full-width teaser visual (`diagram` inline SVG or `image`), formal `Abstract`, `Key Contributions`, and full write-up with sticky TOC.
    - Any project with `highlight: true` automatically appears in the `nturll.xyz/about`-style **Research Highlights** showcase on `/` and `/about/`.
    - Supported tracks: `track: "diffusion"` or `track: "cfr-mfg"`.
+   - `page: "showcase"` uses `ShowcaseLayout.astro` instead: one column of text and large films. Put `<Film name="NAME" label="..." />` in the MDX; it plays `public/films/NAME.mp4` (phones: `NAME-small.mp4`, poster: `NAME.webp`).
 
 2. **Blog** (`src/content/blog/*.{md,mdx}` → `/blog/<slug>/`)
    - Editorial long-form reading layout (`ArticleLayout.astro`) for derivations, paper notes, and tutorials.

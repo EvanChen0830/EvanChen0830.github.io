@@ -12,6 +12,8 @@ interface Props {
   ogType?: 'website' | 'article';
   accent?: 'feat' | 'label' | 'ticker' | 'time' | 'guide';
   readingProgress?: boolean;
+  /** Picture for links shared elsewhere, a path under public/ */
+  image?: string;
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   ogType = 'website',
   accent = 'feat',
   readingProgress = false,
+  image,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.fullName} — ${SITE.role}`;
@@ -42,6 +45,8 @@ const canonicalURL = new URL(Astro.url.pathname, SITE.url);
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalURL} />
+    {image && <meta property="og:image" content={new URL(image, SITE.url)} />}
+    {image && <meta name="twitter:card" content="summary_large_image" />}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

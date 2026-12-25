@@ -1,0 +1,62 @@
+---
+title: "How a market appears"
+subtitle: "Six strangers, a stream of visitors, and a thing whose worth nobody announces. Each of the six only tries to do a little better, over and over. Four short films show what grows out of that."
+description: "Four short films of a simulated market. Six players start out knowing nothing, and prices, trust and rivalry appear on their own."
+date: 2026-12-24
+status: "Active"
+venue: "Four short films"
+track: "cfr-mfg"
+topics: ["Emergence", "Multi-Agent Learning", "Market Simulation"]
+highlight: true
+page: "showcase"
+image: "/films/practice.webp"
+mediaAlt: "Offers to buy and to sell, scattered at first, separate into two bands with a clean gap between them"
+math: false
+---
+import Film from '../../components/Film.astro';
+
+## Strangers learn to trade
+
+<Film
+  name="practice"
+  label="Film: six players post random offers, then all step far back, then move closer again until a steady gap remains between buying and selling."
+/>
+
+Time runs from left to right and price runs upwards. Orange blocks are offers to sell, blue blocks are offers to buy, and the dark strip between them is the gap: the distance between the cheapest seller and the keenest buyer.
+
+At the start the six post offers at random, and visitors help themselves to the mistakes. Standing too close costs money, so the first thing the six learn is to step back, and at first they step back much too far. But then whoever stands a little closer gets the next visitor, so they move in again. The gap settles where those two pressures meet.
+
+## Who tells the market the price?
+
+<Film
+  name="truth"
+  label="Film: the market price follows a hidden true value while informed visitors trade, drifts away when they leave, and snaps back when they return."
+/>
+
+The six never see what the thing is worth. They only see offers and trades. Some of the visitors do know, and they trade whenever the price is wrong. That is enough to keep the price close to the truth.
+
+Take those visitors away and the market looks just as busy, but its price wanders off. When they come back, the price catches up almost at once.
+
+## When the world gets dangerous
+
+<Film
+  name="fear"
+  label="Film: when the true value starts to jump further, offers thin out and the gap widens; after calm returns, the gap closes only slowly."
+/>
+
+Halfway through, the true worth of the thing starts to jump three times as far. Nobody is told. The six notice that they keep losing, and they protect themselves: fewer offers, further apart.
+
+When the calm returns, nobody is told that either. The gap opens quickly and closes slowly, because it takes a while to be sure that the danger is over.
+
+## Rivals or friends?
+
+<Film
+  name="friends"
+  label="Film: six rivals keep the gap small; when they share their profits the gap nearly doubles; when the deal ends it closes again."
+/>
+
+Same six, same visitors, one change: for a while they share their profits. With nobody left to beat, nobody stands close, and every visitor pays for it. When the deal ends, each of them moves in front of the others again, and the gap closes.
+
+## What you are looking at
+
+These films are recordings of a simulation. The six are small neural networks that learned only by playing, again and again, against one another. The method is called counterfactual regret minimization, and its idea is simple: after every round, do more of what you wish you had done. The visitors follow simple fixed rules. Each film shows a single market, picked because it is easy to follow, and what it shows also holds on average over hundreds of simulated markets. It is a toy world, and no real market data is used.

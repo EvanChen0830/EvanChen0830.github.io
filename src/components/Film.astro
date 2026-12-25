@@ -1,0 +1,99 @@
+---
+/**
+ * A large film that breaks out of the text column of a showcase page.
+ * Files: public/films/NAME.mp4 (large), NAME-small.mp4 (phones), NAME.webp (poster).
+ */
+interface Props {
+  name: string;
+  /** What the film shows, for those who cannot see it. */
+  label: string;
+}
+
+const { name, label } = Astro.props;
+---
+
+<figure class="film">
+  <video
+    controls
+    muted
+    loop
+    playsinline
+    preload="none"
+    poster={`/films/${name}.webp`}
+    width="2560"
+    height="1440"
+    aria-label={label}
+    data-film
+  >
+    <source src={`/films/${name}-small.mp4`} type="video/mp4" media="(max-width: 800px)" />
+    <source src={`/films/${name}.mp4`} type="video/mp4" />
+    <a href={`/films/${name}.mp4`}>{label}</a>
+  </video>
+</figure>
+
+<script>
+  // A film plays while most of it is on the screen, unless its viewer has stopped it.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const films = document.querySelectorAll<HTMLVideoElement>('video[data-film]');
+
+  if (!calm && 'IntersectionObserver' in window) {
+    const stopped = new WeakSet<HTMLVideoElement>();
+    const hidden = new WeakSet<HTMLVideoElement>();
+
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const film = target as HTMLVideoElement;
+          if (isIntersecting) {
+            hidden.delete(film);
+            if (!stopped.has(film)) film.play().catch(() => {});
+          } else if (!film.paused) {
+            hidden.add(film);
+            film.pause();
+          }
+        }
+      },
+      { threshold: 0.55 }
+    );
+
+    films.forEach((film) => {
+      film.addEventListener('pause', () => {
+        if (!hidden.has(film) && !film.seeking) stopped.add(film);
+      });
+      film.addEventListener('play', () => stopped.delete(film));
+      watcher.observe(film);
+    });
+  }
+</script>
+
+<style>
+  .film {
+    grid-column: 1 / -1;
+    justify-self: center;
+    /* as large as the window allows, but always whole on the screen */
+    width: min(100vw - 40px, 1760px, (100vh - var(--header-h) - 32px) * 16 / 9);
+    margin: 12px 0 30px;
+  }
+
+  .film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #111317;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  @media (max-width: 800px) {
+    .film {
+      width: 100vw;
+    }
+
+    .film video {
+      border-radius: 0;
+      border-width: 1px 0;
+    }
+  }
+</style>
